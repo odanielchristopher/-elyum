@@ -11,11 +11,16 @@ import subprocess
 import tarfile
 import tempfile
 import sys
+import signal
 import time
 
 REGION = 'us-east-1'
 ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
+
+
+class ControllerInterrupted(Exception):
+    pass
 
 
 def now():
@@ -35,21 +40,34 @@ class Control:
         self.file = self.directory / 'resources.json'
         self.spec = json.loads((self.directory / 'pilot-spec.json').read_text())
         self.state = json.loads(self.file.read_text()) if self.file.exists() else {'id': self.spec['id'], 'state': 'PREPARED', 'instances': [], 'schedules': [], 'createdAt': now()}
+        for field, value in {'vmRoleName': self.spec['id'] + '-vm', 'schedulerRoleName': self.spec['id'] + '-stop', 'profile': self.spec['id'] + '-vm', 'scheduleGroup': self.spec['id']}.items():
+            self.state.setdefault(field, value)
         self.directory.mkdir(parents=True, exist_ok=True)
 
     def record(self):
         save(self.file, self.state)
 
     def aws(self, *args, optional=False):
-        command = ['aws', '--region', REGION, '--no-cli-pager', '--output', 'json', *args]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        command = ['aws', '--region', REGION, '--no-cli-pager', '--cli-connect-timeout', '5', '--cli-read-timeout', '20', '--output', 'json', *args]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=90, env={**os.environ, 'AWS_MAX_ATTEMPTS': '2', 'AWS_RETRY_MODE': 'standard'})
+        except subprocess.TimeoutExpired:
+            result = subprocess.CompletedProcess(command, 124, '', 'AWS CLI process timeout')
         with (self.directory / 'operations.jsonl').open('a') as log:
             log.write(json.dumps({'at': now(), 'command': command, 'returncode': result.returncode, 'stderr': result.stderr}) + '\n')
         if result.returncode:
-            if optional and ('NoSuchEntity' in result.stderr or 'ResourceNotFoundException' in result.stderr or 'NoSuchKey' in result.stderr or '(404)' in result.stderr):
+            if optional and ('NoSuchEntity' in result.stderr or 'ResourceNotFoundException' in result.stderr or 'NoSuchKey' in result.stderr or '(404)' in result.stderr or 'InvalidInstanceID.NotFound' in result.stderr or 'InvalidVolume.NotFound' in result.stderr or 'InvalidGroup.NotFound' in result.stderr):
                 return None
             raise RuntimeError(result.stderr.strip())
         return json.loads(result.stdout) if result.stdout.strip() else {}
+
+    def download(self, key, local, optional=False):
+        response = self.aws('s3api', 'get-object', '--bucket', self.spec['bucket'], '--key', key, '--checksum-mode', 'ENABLED', str(local), optional=optional)
+        if response is None: return None
+        checksum = base64.b64encode(hashlib.sha256(Path(local).read_bytes()).digest()).decode()
+        if response.get('ChecksumSHA256') != checksum:
+            raise RuntimeError('Downloaded control object checksum mismatch: ' + key)
+        return json.loads(Path(local).read_text())
 
     def document(self, name, data):
         file = self.directory / name
@@ -63,11 +81,16 @@ class Control:
         head = self.aws('s3api', 'head-object', '--bucket', self.spec['bucket'], '--key', key, '--checksum-mode', 'ENABLED')
         if response.get('ChecksumSHA256') != checksum or head.get('ChecksumSHA256') != checksum or head['ContentLength'] != len(data):
             raise RuntimeError('Control-plane S3 integrity mismatch: ' + key)
+        downloaded = self.directory / 'control-download.tmp'
+        self.aws('s3api', 'get-object', '--bucket', self.spec['bucket'], '--key', key, str(downloaded))
+        if downloaded.read_bytes() != data: raise RuntimeError('Control-plane S3 retrieval mismatch: ' + key)
+        downloaded.unlink()
+        return {'key': key, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'versionId': response.get('VersionId'), 'downloadVerifiedAt': now()}
 
     def put_json(self, name, data):
         file = self.directory / ('upload-' + name.replace('/', '-') + '.json')
         save(file, data)
-        self.upload(file, self.spec['prefix'] + '/' + name)
+        return self.upload(file, self.spec['prefix'] + '/' + name)
 
     def role(self, name, trust):
         existing = self.aws('iam', 'get-role', '--role-name', name, optional=True)
@@ -129,7 +152,8 @@ class Control:
         if kind == 'canary':
             script = '#!/bin/bash\nset -eu\nsystemd-run --unit=elyum-canary-local-limit --on-active=15m /sbin/shutdown -h now\necho "EL YUM DEADLINE CANARY: no application load"\nnohup sleep 900 >/dev/null 2>&1 &\n'
         else:
-            script = (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256'])
+            script = (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__FINALIZER_BASE64__', base64.b64encode((HERE / 'finalize.py').read_bytes()).decode())
+        if len(script.encode()) > 16384: raise RuntimeError('EC2 user-data exceeds 16 KiB before launch')
         data = base64.b64encode(script.encode()).decode()
         request = {'ImageId': spec['ami'], 'InstanceType': 'c6i.xlarge', 'MinCount': 1, 'MaxCount': 1, 'ClientToken': spec['id'] + '-' + kind, 'NetworkInterfaces': [{'DeviceIndex': 0, 'SubnetId': spec['subnet'], 'AssociatePublicIpAddress': True, 'Groups': [self.state['securityGroup']]}], 'BlockDeviceMappings': [{'DeviceName': '/dev/sda1', 'Ebs': {'VolumeSize': 20, 'VolumeType': 'gp3', 'Iops': 3000, 'Throughput': 125, 'Encrypted': True, 'DeleteOnTermination': True}}], 'MetadataOptions': {'HttpEndpoint': 'enabled', 'HttpTokens': 'required', 'HttpPutResponseHopLimit': 1}, 'InstanceInitiatedShutdownBehavior': 'terminate', 'DisableApiTermination': False, 'Monitoring': {'Enabled': False}, 'UserData': data, 'TagSpecifications': [{'ResourceType': resource, 'Tags': [{'Key': 'ElyumPilotId', 'Value': spec['id']}, {'Key': 'Name', 'Value': spec['id'] + '-' + kind}, {'Key': 'Report', 'Value': f's3://{spec["bucket"]}/{spec["prefix"]}/summary.md'}]} for resource in ['instance', 'volume']]}
         if kind == 'benchmark': request['IamInstanceProfile'] = {'Name': self.state['profile']}
@@ -154,12 +178,15 @@ class Control:
         return entry
 
     def observe(self, entry):
-        instance = self.aws('ec2', 'describe-instances', '--instance-ids', entry['id'])['Reservations'][0]['Instances'][0]
+        response = self.aws('ec2', 'describe-instances', '--instance-ids', entry['id'], optional=True)
+        matches = [instance for reservation in (response or {}).get('Reservations', []) for instance in reservation.get('Instances', [])]
+        instance = matches[0] if matches else {'State': {'Name': 'absent'}}
         entry['observedState'] = instance['State']['Name']
-        entry['availabilityZone'] = instance['Placement']['AvailabilityZone']
-        entry['stateReason'] = instance.get('StateReason')
-        entry['volumes'] = [item['Ebs']['VolumeId'] for item in instance.get('BlockDeviceMappings', [])] or entry['volumes']
-        if instance.get('StateTransitionReason'): entry['transitionReason'] = instance['StateTransitionReason']
+        if matches:
+            entry['availabilityZone'] = instance['Placement']['AvailabilityZone']
+            entry['stateReason'] = instance.get('StateReason')
+            entry['volumes'] = [item['Ebs']['VolumeId'] for item in instance.get('BlockDeviceMappings', [])] or entry.get('volumes', [])
+            if instance.get('StateTransitionReason'): entry['transitionReason'] = instance['StateTransitionReason']
         self.record()
         return instance
 
@@ -168,7 +195,7 @@ class Control:
         while dt.datetime.now(dt.timezone.utc) < end:
             instance = self.observe(entry)
             print(json.dumps({'event': 'status', 'at': now(), 'kind': entry['kind'], 'state': instance['State']['Name']}), flush=True)
-            if instance['State']['Name'] == 'terminated':
+            if instance['State']['Name'] in ['terminated', 'absent']:
                 entry['terminatedObservedAt'] = now()
                 self.record()
                 return
@@ -177,42 +204,92 @@ class Control:
         raise RuntimeError('Independent termination did not complete before the observation limit')
 
     def cleanup(self):
-        if self.state.get("temporaryResourcesRemoved"): return
+        # Re-discover atomically tagged resources: the create response may have been lost.
         errors = []
-        for item in self.state['instances']:
+        checks = []
+        def attempt(label, function):
             try:
-                instance = self.observe(item)
-                if instance['State']['Name'] != 'terminated':
-                    self.aws('ec2', 'terminate-instances', '--instance-ids', item['id'])
-                    self.aws('ec2', 'wait', 'instance-terminated', '--instance-ids', item['id'])
-                    self.observe(item)
-                for volume in item.get('volumes', []):
-                    response = subprocess.run(['aws', 'ec2', 'describe-volumes', '--region', REGION, '--volume-ids', volume], text=True, capture_output=True)
-                    if 'InvalidVolume.NotFound' not in response.stderr:
-                        raise RuntimeError('Volume still exists or deletion could not be verified: ' + volume)
-                item['volumesDeleted'] = True
-            except Exception as error: errors.append(str(error))
-        if errors:
-            self.state['cleanupErrors'] = errors; self.record(); return
-        for name in self.state['schedules']:
-            self.aws('scheduler', 'delete-schedule', '--name', name, '--group-name', self.state['scheduleGroup'], optional=True)
-        if self.state.get('scheduleGroup'):
-            self.aws('scheduler', 'delete-schedule-group', '--name', self.state['scheduleGroup'], optional=True)
-        if self.state.get('profile') and self.aws('iam', 'get-instance-profile', '--instance-profile-name', self.state['profile'], optional=True):
-            self.aws('iam', 'remove-role-from-instance-profile', '--instance-profile-name', self.state['profile'], '--role-name', self.state['vmRoleName'])
-            self.aws('iam', 'delete-instance-profile', '--instance-profile-name', self.state['profile'])
-        for field, policy in [('vmRoleName', 'pilot'), ('schedulerRoleName', 'terminate-pilot-only')]:
-            if self.state.get(field):
-                self.aws('iam', 'delete-role-policy', '--role-name', self.state[field], '--policy-name', policy, optional=True)
-                self.aws('iam', 'delete-role', '--role-name', self.state[field], optional=True)
-        if self.state.get('securityGroup'):
-            for attempt in range(12):
-                try:
-                    self.aws('ec2', 'delete-security-group', '--group-id', self.state['securityGroup']); break
-                except RuntimeError:
-                    if attempt == 11: raise
-                    time.sleep(10)
-        self.state['temporaryResourcesRemoved'] = True
+                value = function()
+                checks.append({'resource': label, 'verified': True})
+                return value
+            except Exception as error:
+                errors.append(label + ': ' + str(error))
+                checks.append({'resource': label, 'verified': False, 'error': str(error)})
+                return None
+        discovered = attempt('instance-discovery', lambda: self.aws('ec2', 'describe-instances', '--filters', 'Name=tag:ElyumPilotId,Values=' + self.spec['id']))
+        for reservation in (discovered or {}).get('Reservations', []):
+            for instance in reservation.get('Instances', []):
+                if not any(item['id'] == instance['InstanceId'] for item in self.state['instances']):
+                    self.state['instances'].append({'id': instance['InstanceId'], 'kind': 'recovered', 'launchTime': instance['LaunchTime'], 'volumes': [v['Ebs']['VolumeId'] for v in instance.get('BlockDeviceMappings', [])]})
+        volume_ids = {v for instance in self.state['instances'] for v in instance.get('volumes', [])}
+        volumes = attempt('volume-discovery', lambda: self.aws('ec2', 'describe-volumes', '--filters', 'Name=tag:ElyumPilotId,Values=' + self.spec['id']))
+        volume_ids.update(v['VolumeId'] for v in (volumes or {}).get('Volumes', []))
+        def terminate(item):
+            instance = self.observe(item)
+            if instance['State']['Name'] != 'terminated':
+                self.aws('ec2', 'terminate-instances', '--instance-ids', item['id'], optional=True)
+                self.aws('ec2', 'wait', 'instance-terminated', '--instance-ids', item['id'], optional=True)
+                if self.observe(item)['State']['Name'] not in ['terminated', 'absent']: raise RuntimeError('Instance still active')
+            item.setdefault('terminatedObservedAt', now())
+        for item in self.state['instances']: attempt(item['id'], lambda item=item: terminate(item))
+        def remove_volume(volume):
+            for retry in range(12):
+                current = self.aws('ec2', 'describe-volumes', '--volume-ids', volume, optional=True)
+                if not current or not current.get('Volumes'): return
+                if current['Volumes'][0]['State'] == 'available': self.aws('ec2', 'delete-volume', '--volume-id', volume, optional=True)
+                if retry < 11: time.sleep(5)
+            raise RuntimeError('Volume deletion not confirmed')
+        for volume in sorted(volume_ids): attempt(volume, lambda volume=volume: remove_volume(volume))
+        # Keep the external guard and SSM rights when instance/volume verification fails.
+        if not errors:
+            group = self.state.get('scheduleGroup')
+            def schedules():
+                if group and self.aws('scheduler', 'get-schedule-group', '--name', group, optional=True):
+                    remote = self.aws('scheduler', 'list-schedules', '--group-name', group)
+                    for schedule in remote.get('Schedules', []): self.aws('scheduler', 'delete-schedule', '--name', schedule['Name'], '--group-name', group, optional=True)
+                    self.aws('scheduler', 'delete-schedule-group', '--name', group, optional=True)
+                    if self.aws('scheduler', 'get-schedule-group', '--name', group, optional=True):
+                        for retry in range(12):
+                            time.sleep(2)
+                            if self.aws('scheduler', 'get-schedule-group', '--name', group, optional=True) is None: break
+                        else: raise RuntimeError('Schedule group deletion not confirmed')
+            attempt('scheduler', schedules)
+            def profile():
+                name = self.state.get('profile')
+                current = self.aws('iam', 'get-instance-profile', '--instance-profile-name', name, optional=True) if name else None
+                if current:
+                    for role in current['InstanceProfile'].get('Roles', []): self.aws('iam', 'remove-role-from-instance-profile', '--instance-profile-name', name, '--role-name', role['RoleName'], optional=True)
+                    self.aws('iam', 'delete-instance-profile', '--instance-profile-name', name, optional=True)
+                    if self.aws('iam', 'get-instance-profile', '--instance-profile-name', name, optional=True): raise RuntimeError('Instance profile still exists')
+            attempt('instance-profile', profile)
+            for field, policy in [('vmRoleName', 'pilot'), ('schedulerRoleName', 'terminate-pilot-only')]:
+                def role(field=field, policy=policy):
+                    name = self.state.get(field)
+                    current = self.aws('iam', 'get-role', '--role-name', name, optional=True) if name else None
+                    if current:
+                        if {t['Key']: t['Value'] for t in current['Role'].get('Tags', [])}.get('ElyumPilotId') != self.spec['id']: raise RuntimeError('Role is not owned by this campaign')
+                        self.aws('iam', 'delete-role-policy', '--role-name', name, '--policy-name', policy, optional=True)
+                        self.aws('iam', 'delete-role', '--role-name', name, optional=True)
+                        if self.aws('iam', 'get-role', '--role-name', name, optional=True): raise RuntimeError('Role still exists')
+                attempt(field, role)
+            def security_group():
+                groups = self.aws('ec2', 'describe-security-groups', '--filters', 'Name=tag:ElyumPilotId,Values=' + self.spec['id']).get('SecurityGroups', [])
+                ids = {item['GroupId'] for item in groups}
+                if self.state.get('securityGroup'): ids.add(self.state['securityGroup'])
+                for group_id in ids:
+                    for retry in range(12):
+                        try:
+                            self.aws('ec2', 'delete-security-group', '--group-id', group_id, optional=True)
+                            if self.aws('ec2', 'describe-security-groups', '--group-ids', group_id, optional=True): raise RuntimeError('Security group still exists')
+                            break
+                        except RuntimeError:
+                            if retry == 11: raise
+                            time.sleep(5)
+            attempt('security-group', security_group)
+        self.state['cleanupErrors'] = errors
+        self.state['temporaryResourcesRemoved'] = not errors
+        self.state['cleanupVerifiedAt'] = now()
+        self.state['cleanupChecks'] = checks
         self.record()
 
     def run(self):
@@ -227,7 +304,7 @@ class Control:
             benchmark = self.launch('benchmark')
             self.wait(benchmark)
             terminal_file = self.directory / 'remote-terminal.json'
-            response = self.aws('s3api', 'get-object', '--bucket', self.spec['bucket'], '--key', self.spec['prefix'] + '/terminal.json', str(terminal_file), optional=True)
+            response = self.download(self.spec['prefix'] + '/terminal.json', terminal_file, optional=True)
             if response is None:
                 self.state['state'] = 'INCOMPLETE'; self.state['reason'] = 'Instance terminated without a verified terminal marker; recover raw checkpoints, do not resume this pilot.'
                 self.put_json('terminal.json', {'id': self.spec['id'], 'state': 'INCOMPLETE', 'reason': self.state['reason'], 'endedAt': now()})
@@ -237,34 +314,60 @@ class Control:
                 remote = self.aws('s3api', 'list-objects-v2', '--bucket', self.spec['bucket'], '--prefix', self.spec['prefix'] + '/')
                 self.put_json('control/recovery-inventory.json', remote)
             else:
-                terminal = json.loads(terminal_file.read_text())
+                terminal = response
+                if terminal.get('delivery') != 'S3_VERIFIED': raise RuntimeError('Terminal delivery is not verified')
+                self.state['campaignTerminal'] = terminal
                 self.state['state'] = terminal['state']; self.state['reason'] = terminal.get('reason')
+                manifest = self.directory / 'remote-manifest.json'
+                self.download(self.spec['prefix'] + '/manifest.json', manifest)
+                if hashlib.sha256(manifest.read_bytes()).hexdigest() != terminal.get('manifestSha256'): raise RuntimeError('Terminal manifest hash mismatch')
+                finalizer = self.download(self.spec['prefix'] + '/control/guest-finalization.json', self.directory / 'remote-guest-finalization.json', optional=True)
+                if not finalizer or finalizer.get('errors') or finalizer.get('shutdown') != 'ACCEPTED_BY_OS' or not finalizer.get('processesStopped'):
+                    raise RuntimeError('Guest finalization did not complete cleanly: ' + str(finalizer))
+                self.state['guestFinalization'] = finalizer
         except Exception as error:
-            self.state['state'] = 'FAILED'; self.state['reason'] = str(error)
+            self.state['state'] = 'INCOMPLETE' if isinstance(error, ControllerInterrupted) else 'FAILED'; self.state['reason'] = str(error)
             self.record()
             if self.state.get('bucketCreated'):
+              try:
                 self.put_json('control/failure.json', {'id': self.spec['id'], 'state': 'FAILED', 'reason': str(error), 'at': now()})
                 if self.aws('s3api', 'head-object', '--bucket', self.spec['bucket'], '--key', self.spec['prefix'] + '/terminal.json', optional=True) is None:
                     self.put_json('terminal.json', {'id': self.spec['id'], 'state': 'FAILED', 'reason': str(error), 'endedAt': now()})
                     failed_report = self.directory / 'summary-failed.md'
                     failed_report.write_text('# AWS pilot failed\n\n' + str(error) + '\n\nNo automatic restart. Inspect control/ and checkpoints.\n')
                     self.upload(failed_report, self.spec['prefix'] + '/summary.md')
+              except Exception as publication_error:
+                self.state['publicationError'] = str(publication_error); self.record()
         finally:
             self.state['endedAt'] = now(); self.record()
             try: self.cleanup()
             except Exception as error: self.state['cleanupErrors'] = [str(error)]; self.record()
+            if self.state.get('cleanupErrors'):
+                self.state['state'] = 'FAILED'
+                self.state['reason'] = (self.state.get('reason') or '') + '; cleanup verification failed'
             if self.state.get('bucketCreated'):
-                self.put_json('control/resources-final.json', self.state)
-                self.upload(self.directory / 'operations.jsonl', self.spec['prefix'] + '/control/operations.jsonl')
+                try:
+                    receipts = []
+                    receipts.append(self.put_json('control/resources-final.json', self.state))
+                    receipts.append(self.upload(self.directory / 'operations.jsonl', self.spec['prefix'] + '/control/operations.jsonl'))
+                    report = self.directory / 'control-final-summary.md'
+                    report.write_text('# AWS pilot final operational state\n\nState: ' + self.state['state'] + '\n\nReason: ' + str(self.state.get('reason')) + '\n\nTemporary resources removed: ' + str(self.state.get('temporaryResourcesRemoved')) + '\n\nMeasured data: ../summary.md; publication: ../terminal.json; cleanup: resources-final.json.\n')
+                    receipts.append(self.upload(report, self.spec['prefix'] + '/control/final-summary.md'))
+                    self.put_json('control/final-state.json', {'id': self.spec['id'], 'state': self.state['state'], 'reason': self.state.get('reason'), 'endedAt': now(), 'artifactRole': 'FINAL_OPERATIONAL_STATE', 'measurementTerminal': self.spec['prefix'] + '/terminal.json', 'temporaryResourcesRemoved': self.state.get('temporaryResourcesRemoved'), 'delivery': 'S3_VERIFIED', 'files': receipts})
+                except Exception as error:
+                    self.state['state'] = 'FAILED'; self.state['publicationError'] = str(error); self.record()
             print(json.dumps(self.state), flush=True)
 
 
-def prepare(directory, preflight_file=None):
+def prepare(directory, preflight_file=None, untracked_evidence=()):
     directory = Path(directory).resolve()
     if (directory / 'resources.json').exists() or (directory / 'pilot-spec.json').exists():
         raise RuntimeError('Campaign already prepared; do not replace or restart it')
-    if subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain'], text=True).strip():
-        raise RuntimeError('Commit the code and plan before preparing an AWS source bundle')
+    if subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', 'HEAD']).returncode:
+        raise RuntimeError('Commit tracked code and plan before preparing an AWS source bundle')
+    untracked = set(subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '--others', '--exclude-standard'], text=True).splitlines())
+    if untracked != set(untracked_evidence):
+        raise RuntimeError('Untracked evidence must be explicitly excluded and hashed: ' + str(sorted(untracked)))
     directory.mkdir(parents=True, exist_ok=True)
     if preflight_file is None:
         subprocess.run([sys.executable, str(HERE / 'preflight.py')], check=True)
@@ -286,11 +389,12 @@ def prepare(directory, preflight_file=None):
         subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', '--no-tags', str(ROOT), 'HEAD'], check=True)
         subprocess.run(['git', '-C', str(snapshot), 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
         with tarfile.open(bundle, 'w:gz') as archive: archive.add(snapshot, arcname='.')
+    spec['excludedUntrackedEvidence'] = [{'path': name, 'sha256': hashlib.sha256((ROOT / name).read_bytes()).hexdigest()} for name in sorted(untracked)]
     spec['bundle'] = str(bundle)
     spec['bundleSha256'] = hashlib.sha256(bundle.read_bytes()).hexdigest()
     save(directory / 'pilot-spec.json', spec)
     save(directory / 'preflight.json', preflight)
-    (directory / 'pilot-plan.md').write_text((ROOT / 'docs/evaluation/e3-aws-pilot-plan-2026-11-27.md').read_text())
+    (directory / 'pilot-plan.md').write_text((ROOT / spec.get('pilotPlan', 'docs/evaluation/e3-aws-pilot-plan-2026-11-27.md')).read_text())
     script = "import fs from 'node:fs'; import {buildPlan} from './packages/evaluation/scripts/performance/schedule.mjs'; const spec=JSON.parse(fs.readFileSync(process.argv[1])); console.log(JSON.stringify(spec.phases.flatMap(p=>buildPlan(p.config).map(row=>({phase:p.name,...row})))));"
     matrix = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script, str(directory / 'pilot-spec.json')], cwd=ROOT, text=True))
     if len(matrix) != spec['plannedExecutions']: raise RuntimeError('Pilot matrix count mismatch')
@@ -303,12 +407,17 @@ def main():
     parser.add_argument('action', choices=['prepare', 'run', 'status', 'cleanup'])
     parser.add_argument('--directory', required=True)
     parser.add_argument('--preflight')
+    parser.add_argument('--untracked-evidence', action='append', default=[])
     args = parser.parse_args()
     if args.action == 'prepare':
-        prepare(args.directory, args.preflight)
+        prepare(args.directory, args.preflight, args.untracked_evidence)
         return 0
     control = Control(args.directory)
-    if args.action == 'run': control.run()
+    def interrupted(signum, frame): raise ControllerInterrupted('Controller interrupted by signal ' + str(signum))
+    if args.action == 'run':
+        signal.signal(signal.SIGTERM, interrupted)
+        signal.signal(signal.SIGINT, interrupted)
+        control.run()
     elif args.action == 'cleanup': control.cleanup(); print(json.dumps(control.state))
     else: print(json.dumps(control.state))
     return 0 if control.state['state'] == 'SUCCEEDED' and not control.state.get('cleanupErrors') else 1

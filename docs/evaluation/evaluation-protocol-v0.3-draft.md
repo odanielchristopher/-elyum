@@ -217,6 +217,14 @@ Cada tentativa inicial usa:
 Resultados do piloto não entram na análise. Concorrências, versões e critérios
 de invalidação são revisados e congelados antes da coleta.
 
+A revisão do executor após o piloto FAILED de 27/11/2026 registra separadamente
+a janela informada pelo oha e o fechamento de seu processo; preserva baseline
+e trace monotônico da amostragem pidstat. Quantização do timestamp e trabalho
+de finalização não são tratados como carga. Gates e limitações devem ser
+registrados no plano de cada campanha antes da execução. O
+[diagnóstico corretivo](./reports/e3-aws-pilot-failure-investigation-2026-11-27.md)
+não reclassifica os dados históricos nem aprova este protocolo.
+
 ### 6.3 Coleta final
 
 - B1 e B2: duas cargas × dez repetições por tratamento;

@@ -23,6 +23,15 @@ export async function executionMetrics(directory, execution, config) {
       serverPid: execution.serverPid,
       generatorPid: execution.generatorPid,
       seconds: config.measureSeconds,
+      loadSeconds: load.seconds,
+      timing: execution.timing,
+      ...(execution.timing?.schemaVersion === 2
+        ? {
+            trace: await readJson(
+              path.join(directory, 'measurement-pidstat-trace.json'),
+            ),
+          }
+        : {}),
     },
   );
   const contention = containmentMetrics(

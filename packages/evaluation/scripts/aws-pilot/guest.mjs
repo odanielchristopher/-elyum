@@ -2,9 +2,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { runEvaluation } from '../performance/runner.mjs';
+import { buildPlan } from '../performance/schedule.mjs';
 
 import {
-  digest,
   invoke,
   uploadCheckpoint,
   uploadFile,
@@ -63,7 +63,15 @@ export function parseCsv(text) {
   }
   return rows;
 }
-export async function runCampaign(spec, directory) {
+export async function runCampaign(spec, directory, dependencies = {}) {
+  const api = {
+    invoke,
+    uploadCheckpoint,
+    uploadFile,
+    uploadJson,
+    runEvaluation,
+    ...dependencies,
+  };
   await mkdir(directory, { recursive: true });
   const base = { bucket: spec.bucket, prefix: spec.prefix };
   const results = [];
@@ -72,14 +80,14 @@ export async function runCampaign(spec, directory) {
   let reason = null;
   try {
     const topology = JSON.parse(
-      await invoke('lscpu', ['-J', '-e=CPU,CORE,SOCKET,ONLINE']),
+      await api.invoke('lscpu', ['-J', '-e=CPU,CORE,SOCKET,ONLINE']),
     );
     const affinity = selectAffinity(topology.cpus);
     await writeFile(
       path.join(directory, 'topology.json'),
       JSON.stringify({ topology, affinity }, null, 2),
     );
-    await uploadFile({
+    await api.uploadFile({
       ...base,
       key: `${spec.prefix}/topology.json`,
       file: path.join(directory, 'topology.json'),
@@ -89,7 +97,7 @@ export async function runCampaign(spec, directory) {
     await writeFile(denied, 'deny-test');
     let deniedAsExpected = false;
     try {
-      await invoke('aws', [
+      await api.invoke('aws', [
         's3api',
         'put-object',
         '--bucket',
@@ -123,7 +131,7 @@ export async function runCampaign(spec, directory) {
               : affinity.generator,
         },
       };
-      const result = await runEvaluation(config, {
+      const result = await api.runEvaluation(config, {
         mode: 'pilot',
         outputRoot: path.join(directory, phase.name),
         onCheckpoint: async (event) => {
@@ -135,7 +143,7 @@ export async function runCampaign(spec, directory) {
               stage: event.phase,
             }) + '\n',
           );
-          await uploadCheckpoint({
+          await api.uploadCheckpoint({
             bucket: spec.bucket,
             prefix: `${spec.prefix}/phases/${phase.name}`,
             ...event,
@@ -196,6 +204,46 @@ export async function runCampaign(spec, directory) {
       );
     }
   }
+  const table = [];
+  for (const phase of spec.phases) {
+    const result = results.find((item) => item.phase === phase.name);
+    if (result) {
+      const csv = parseCsv(
+        await readFile(path.join(result.directory, 'summary.csv'), 'utf8'),
+      );
+      const headers = csv.shift();
+      for (const values of csv)
+        table.push({
+          phase: phase.name,
+          ...Object.fromEntries(
+            headers.map((header, i) => [header, values[i]]),
+          ),
+        });
+    } else {
+      for (const item of buildPlan(phase.config))
+        table.push({
+          phase: phase.name,
+          ...item,
+          state: 'NOT_RUN',
+          reason: 'Phase not started after earlier failure',
+        });
+    }
+  }
+  const columns = [...new Set(table.flatMap((row) => Object.keys(row)))];
+  const quote = (value) =>
+    '"' + String(value ?? '').replaceAll('"', '""') + '"';
+  await writeFile(
+    path.join(directory, 'summary.csv'),
+    [columns, ...table.map((row) => columns.map((key) => row[key]))]
+      .map((row) => row.map(quote).join(','))
+      .join('\n') + '\n',
+  );
+  if (
+    state === 'SUCCEEDED' &&
+    (completed !== spec.plannedExecutions ||
+      table.some((row) => row.state !== 'VALID'))
+  )
+    throw new Error('Successful campaign contradicts its full raw inventory');
   const summary = {
     schemaVersion: 1,
     id: spec.id,
@@ -209,6 +257,8 @@ export async function runCampaign(spec, directory) {
     results,
     environment: spec.environment,
     delivery: 'PENDING',
+    artifactRole: 'PRE_PUBLICATION_SNAPSHOT',
+    authoritativeArtifact: 'terminal.json',
   };
   lines.push(
     '',
@@ -228,13 +278,14 @@ export async function runCampaign(spec, directory) {
   for (const name of [
     'summary.md',
     'campaign.json',
+    'summary.csv',
     'topology.json',
     'iam-negative-test.json',
     ...csvs.map((_, i) => `phase-${i + 1}.csv`),
   ]) {
     try {
       artifacts.push(
-        await uploadFile({
+        await api.uploadFile({
           bucket: spec.bucket,
           key: `${spec.prefix}/${name}`,
           file: path.join(directory, name),
@@ -249,23 +300,27 @@ export async function runCampaign(spec, directory) {
       throw error;
     }
   }
-  await uploadJson(
+  const manifestReceipt = await api.uploadJson(
     { bucket: spec.bucket, key: `${spec.prefix}/manifest.json` },
     { id: spec.id, files: artifacts },
   );
-  await uploadJson(
+  const terminal = {
+    ...summary,
+    artifactRole: 'FINAL_CAMPAIGN_PUBLICATION',
+    authoritativeArtifact: 'terminal.json',
+    delivery: 'S3_VERIFIED',
+    manifestSha256: manifestReceipt.sha256,
+    publishedAt: new Date().toISOString(),
+  };
+  await api.uploadJson(
     {
       bucket: spec.bucket,
       key: `${spec.prefix}/terminal.json`,
       immutable: true,
     },
-    {
-      ...summary,
-      delivery: 'S3_VERIFIED',
-      manifestHash: digest(JSON.stringify(artifacts)),
-    },
+    terminal,
   );
-  return summary;
+  return terminal;
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const spec = JSON.parse(await readFile(process.argv[2], 'utf8'));

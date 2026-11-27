@@ -6,12 +6,12 @@ O executor local vem primeiro; a execução EC2 só começa após os testes loca
 
 ## Escopo mínimo e gates
 
-| Etapa | Critério de conclusão |
-| --- | --- |
-| Local | Piloto curto nas quatro variantes; verificação de B1–B3; falhas simuladas; limpeza dos processos; relatório regenerado dos brutos |
-| Piloto AWS | SSM acessível, HTTP/SSH inacessíveis externamente; uploads verificados; término normal e término por prazo testados; topologia/afinidade e gerador avaliados |
-| Revisão | Autor revisar o piloto, escolher concorrências e critérios simétricos de contenção, fixar ferramentas, aprovar o protocolo e registrar tag/SHA e hash do executor |
-| Coleta oficial | Todos os gates anteriores documentados; diretório/prefixo final novo; aprovação compatível com configuração, baseline e ferramentas; 200 execuções planejadas |
+| Etapa          | Critério de conclusão                                                                                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local          | Piloto curto nas quatro variantes; verificação de B1–B3; falhas simuladas; limpeza dos processos; relatório regenerado dos brutos                                 |
+| Piloto AWS     | SSM acessível, HTTP/SSH inacessíveis externamente; uploads verificados; término normal e término por prazo testados; topologia/afinidade e gerador avaliados      |
+| Revisão        | Autor revisar o piloto, escolher concorrências e critérios simétricos de contenção, fixar ferramentas, aprovar o protocolo e registrar tag/SHA e hash do executor |
+| Coleta oficial | Todos os gates anteriores documentados; diretório/prefixo final novo; aprovação compatível com configuração, baseline e ferramentas; 200 execuções planejadas     |
 
 As condições de revisão acima são futuras e ainda não estão cumpridas. Dados de
 piloto nunca completam ou substituem dados finais. Alterações de executor durante
@@ -112,11 +112,11 @@ referencia o inventário sem se incluir nele. O adaptador grava um recibo remoto
 de entrega verificada sem alterar os brutos. Estado local e entrega S3 são campos
 distintos: o executor local não afirma ter feito upload.
 
-| Estado | Significado |
-| --- | --- |
-| `SUCCEEDED` | Plano completo e válido, sem lacunas; para coleta oficial, 200 execuções; relatório e inventário consistentes; na AWS, entrega confirmada separadamente |
-| `FAILED` | Erro conhecido de processo, resposta, gerador, amostragem, relatório ou entrega; salvar relatório parcial com motivo |
-| `INCOMPLETE` | Interrupção/prazo impede comprovar conclusão; marcar lacunas e indicar o último checkpoint confirmado |
+| Estado       | Significado                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUCCEEDED`  | Plano completo e válido, sem lacunas; para coleta oficial, 200 execuções; relatório e inventário consistentes; na AWS, entrega confirmada separadamente |
+| `FAILED`     | Erro conhecido de processo, resposta, gerador, amostragem, relatório ou entrega; salvar relatório parcial com motivo                                    |
+| `INCOMPLETE` | Interrupção/prazo impede comprovar conclusão; marcar lacunas e indicar o último checkpoint confirmado                                                   |
 
 Falha de upload interrompe a coleta; retentar com prazo limitado e registrar a
 falha. Preservar os arquivos locais até a terminação, sem prometer sobrevivência
@@ -180,3 +180,17 @@ Falha nesse teste impede coleta e pode justificar os controles opcionais acima.
 
 A [estimativa de custo](./e3-aws-cost-estimate.md) usa tarifas públicas consultadas
 em 27 de novembro de 2026; atualizar se configuração, duração ou retenção mudarem.
+
+## Revisão após o piloto FAILED de 27/11/2026
+
+A campanha histórica permanece preservada. A nova tentativa segue o
+[plano corretivo](./e3-aws-pilot-retry-plan-2026-11-27.md), após
+[investigação e testes](./reports/e3-aws-pilot-failure-investigation-2026-11-27.md).
+O finalizador usa shutdown absoluto, recebe falhas de publicação em bloco finally
+e fornece comprovante separado de parada/solicitação. O controlador verifica
+limpeza idempotente, inclusive recursos ausentes e provisionamento parcial.
+`campaign.json` é snapshot pré-publicação; `terminal.json` é o estado da medição
+e publicação; `control/final-state.json` é o desfecho operacional após limpeza.
+Todos os uploads são conferidos também por recuperação. Scheduler continua
+independente e não foi substituído por Lambda/alarmes adicionais. Protocolo
+e coleta oficial continuam pendentes de revisão humana.

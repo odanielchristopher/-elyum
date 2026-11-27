@@ -498,3 +498,72 @@ describe('E3 failure lifecycle and reports', () => {
     );
   });
 });
+
+describe('E3 monotonic sampling window', () => {
+  const traced = (
+    offsets,
+    rawTimes = offsets.map((x) => Math.floor(1000 + x)),
+  ) => {
+    const anchor = 1000000000000n;
+    const trace = offsets.map((offset, i) => ({
+      timestamp: rawTimes[i],
+      pids: [10, 20],
+      receivedMonotonicNs: String(anchor + BigInt(Math.round(offset * 1e9))),
+    }));
+    return () =>
+      parsePidstat(pidstat(rawTimes), {
+        serverPid: 10,
+        generatorPid: 20,
+        seconds: 3,
+        loadSeconds: 3.004307992,
+        trace,
+        timing: {
+          schemaVersion: 2,
+          execAnchor: { executing: true, monotonicNs: String(anchor) },
+          endedMonotonicNs: String(anchor + 3689000000n),
+        },
+      });
+  };
+  it('should exclude output/exit overhead and accept normal timestamp quantization', () => {
+    // The last integer timestamp can be >1.5s from process close without losing a report.
+    const result = traced(
+      [-0.01, 0.99, 1.99, 2.99],
+      [1000, 1001, 1003, 1004],
+    )();
+    expect(result.sampleCount).toBe(3);
+    expect(result.coverage.postLoadSeconds).toBeCloseTo(0.684692008);
+    expect(result.coverage.lastOffsetSeconds).toBe(2.99);
+  });
+  it.each([1.499999, 1.5])(
+    'should accept a measured interval of %s seconds at the existing limit',
+    (gap) => {
+      expect(traced([-0.01, gap - 0.01, 2.49])).not.toThrow();
+    },
+  );
+  it('should reject an interval just beyond the limit without rounding it away', () => {
+    expect(traced([-0.01, 1.490001, 2.49])).toThrow('monotonic gap');
+  });
+  it('should reject an actually missing internal report and missing tail coverage', () => {
+    expect(traced([-0.01, 0.99, 2.99])).toThrow('monotonic gap');
+    expect(traced([-0.01, 0.99, 1.49])).toThrow('boundaries');
+  });
+  it('should reject missing baseline and mismatched raw/trace inventories', () => {
+    expect(traced([0.1, 1.1, 2.1])).toThrow('baseline');
+    const result = traced([-0.01, 0.99, 1.99, 2.99])();
+    expect(result.coverage.clock).toBe('MONOTONIC_RECEIPT');
+    expect(() =>
+      parsePidstat(pidstat(), {
+        serverPid: 10,
+        generatorPid: 20,
+        seconds: 3,
+        trace: [],
+        timing: { schemaVersion: 2, execAnchor: { executing: true } },
+      }),
+    ).toThrow('trace');
+  });
+  it('should preserve the historical validation path rather than reclassify old attempts', () => {
+    expect(() =>
+      validateMetrics(metrics(), short, { ...timing, endedEpochMs: 1004552 }),
+    ).toThrow('boundaries');
+  });
+});

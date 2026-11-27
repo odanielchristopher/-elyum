@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-11-27T12:05:08.172667+00:00",
+  "expectedTotalVmHours": "1.833333333333333333333333333",
+  "reservedTotalVmHoursIncludingTerminationMargin": "3.416666666666666666666666667",
+  "rates": {
+    "ec2Hour": ".17",
+    "gp3GbMonth": ".08",
+    "ipv4Hour": ".005",
+    "s3GbMonth": ".023",
+    "put": ".000005",
+    "get": ".0000004",
+    "schedulerInvocation": ".000001"
+  },
+  "plannedBudgetUsd": "1.00",
+  "optional2GbDownloadUsd": ".18",
+  "assumptions": "20GiB root per VM for observed lifetime; 730h/month; 2GB S3 all versions for 1 month; 10000PUT/LIST+20000GET/HEAD; 2Scheduler; no CloudWatch/NAT/Lambda/EIP; excluding taxes/credits/free tier",
+  "expected": {
+    "componentsUsd": {
+      "ec2": "0.3116666666666666666666666666",
+      "gp3": "0.004018264840182648401826484018",
+      "ipv4": "0.009166666666666666666666666665",
+      "s3OneMonth": "0.046",
+      "requestsReserve": "0.058",
+      "scheduler": "0.000002"
+    },
+    "totalUsd": "0.4288535981735159817351598173"
+  },
+  "reserved": {
+    "componentsUsd": {
+      "ec2": "0.5808333333333333333333333334",
+      "gp3": "0.007488584474885844748858447489",
+      "ipv4": "0.01708333333333333333333333334",
+      "s3OneMonth": "0.046",
+      "requestsReserve": "0.058",
+      "scheduler": "0.000002"
+    },
+    "totalUsd": "0.7094072511415525114155251142"
+  }
+}

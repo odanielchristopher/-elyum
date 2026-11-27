@@ -118,12 +118,26 @@ export async function uploadFile({
     ),
   );
   verifyReceipt(head, bytes);
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'elyum-retrieve-'));
+  try {
+    const downloaded = path.join(temporary, 'object');
+    await invoke(
+      'aws',
+      ['s3api', 'get-object', '--bucket', bucket, '--key', key, downloaded],
+      { signal },
+    );
+    if (digest(await readFile(downloaded)) !== digest(bytes))
+      throw new Error(`S3 retrieval mismatch: ${key}`);
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
   return {
     key,
     bytes: bytes.length,
     sha256: digest(bytes),
     checksumSHA256: checksum,
     versionId: put.VersionId,
+    downloadVerifiedAt: new Date().toISOString(),
   };
 }
 export async function uploadJson(destination, data) {

@@ -159,3 +159,88 @@ describe('AWS checkpoint delivery', () => {
     }
   });
 });
+
+describe('AWS campaign publication authority', () => {
+  it('should label prepublication snapshots and return only the verified final terminal', async () => {
+    const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { runCampaign } = await import('../../scripts/aws-pilot/guest.mjs');
+    const output = await mkdtemp(
+      path.join(os.tmpdir(), 'elyum-campaign-test-'),
+    );
+    const published = [];
+    try {
+      const result = await runCampaign(
+        {
+          id: 'e3p-test',
+          bucket: 'fake',
+          prefix: 'pilot/test',
+          plannedExecutions: 44,
+          phases: [
+            {
+              name: 'main',
+              config: { seed: 1, repetitions: 1, concurrency: { B3: [1] } },
+            },
+          ],
+        },
+        output,
+        {
+          invoke: async (command) => {
+            if (command === 'aws') throw new Error('AccessDenied');
+            return JSON.stringify({
+              cpus: [
+                { cpu: 0, core: 0, socket: 0, online: true },
+                { cpu: 1, core: 1, socket: 0, online: true },
+                { cpu: 3, core: 1, socket: 0, online: true },
+              ],
+            });
+          },
+          runEvaluation: async () => {
+            throw new Error('Simulated guest failure');
+          },
+          uploadFile: async ({ key, file }) => ({
+            key,
+            sha256: createHash('sha256')
+              .update(await readFile(file))
+              .digest('hex'),
+          }),
+          uploadJson: async (destination, data) => {
+            published.push({ ...destination, data });
+            return {
+              sha256: createHash('sha256')
+                .update(JSON.stringify(data, null, 2) + '\n')
+                .digest('hex'),
+            };
+          },
+        },
+      );
+      const snapshot = JSON.parse(
+        await readFile(path.join(output, 'campaign.json'), 'utf8'),
+      );
+      expect(snapshot).toMatchObject({
+        state: 'FAILED',
+        delivery: 'PENDING',
+        artifactRole: 'PRE_PUBLICATION_SNAPSHOT',
+        authoritativeArtifact: 'terminal.json',
+      });
+      expect(result).toMatchObject({
+        state: 'FAILED',
+        delivery: 'S3_VERIFIED',
+        artifactRole: 'FINAL_CAMPAIGN_PUBLICATION',
+      });
+      expect(result.manifestSha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(published.at(-1).key).toBe('pilot/test/terminal.json');
+    } finally {
+      await rm(output, { recursive: true, force: true });
+    }
+  });
+  it('should exercise controller termination and finalizer failures without AWS access', async () => {
+    const { execFile } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const result = await promisify(execFile)('python3', [
+      new URL('./lifecycle-cases.py', import.meta.url).pathname,
+    ]);
+    expect(result.stderr).toContain('OK');
+  });
+});

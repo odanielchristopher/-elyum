@@ -83,5 +83,6 @@
         "pilotBalancedOrder": true
       }
     }
-  ]
+  ],
+  "pilotPlan": "docs/evaluation/e3-aws-pilot-retry-plan-2026-11-27.md"
 }

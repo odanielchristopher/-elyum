@@ -240,3 +240,25 @@
 - Nenhuma coleta oficial, mudança M1–M3, escolha de concorrências finais ou
   aprovação/congelamento do protocolo. Nova campanha depende de revisão das
   falhas e validação das correções em etapa própria; não foi iniciada.
+
+## 27 de novembro de 2026 — Investigação e preparação de nova campanha E3
+
+- Autor autorizou investigar três defeitos da campanha FAILED, corrigir a automação
+  e executar um novo piloto completo, com outro ID/SHA, sem aproveitar as 15
+  medições válidas anteriores e sem coleta oficial. Nenhuma aprovação de protocolo.
+- Assistência de IA: recuperação e conferência de oito objetos/249 arquivos do S3;
+  reconstrução dos tempos oha/pidstat/executor; trace monotônico e baseline de
+  amostragem; finalizador independente com shutdown absoluto e entrega verificada;
+  limpeza idempotente, tratamento de sinal e estados de publicação inequívocos.
+- Diagnóstico, limites da reconstrução e validação no
+  [relatório de investigação](./reports/e3-aws-pilot-failure-investigation-2026-11-27.md).
+  A campanha histórica e o campaign.json não rastreado fornecido foram preservados.
+- Validação local: 399 testes Vitest, 20 Node e dez casos Python de ciclo de vida;
+  12/12 células do piloto curto corrigido, relatório regenerado idêntico e processos
+  recolhidos; tipos/TS6, lint/formatação e sintaxe shell/Python. A tentativa local
+  bloqueada por listen EPERM também permaneceu registrada, sem medições válidas.
+- Matriz prospectiva de 44 execuções e estimativa de custo revalidadas no
+  [novo plano](./e3-aws-pilot-retry-plan-2026-11-27.md). SHA e versões serão fixados
+  no spec antes de provisionar. Não foram alteradas aplicações de produção/M1–M3.
+- O novo piloto terá proveniência própria. Falha não será corrigida e retomada
+  dentro do mesmo ID. Concorrências finais e congelamento dependem do autor.

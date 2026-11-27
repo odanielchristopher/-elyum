@@ -74,9 +74,14 @@ export function parseOha(raw, expectedStatus) {
   return metrics;
 }
 
-export function parsePidstat(raw, { serverPid, generatorPid, seconds }) {
+export function parsePidstat(
+  raw,
+  { serverPid, generatorPid, seconds, trace, timing, loadSeconds = seconds },
+) {
   let columns;
   const samples = [];
+  const reports = [];
+  let report;
   for (const line of raw.split('\n')) {
     const parts = line.trim().split(/\s+/);
     if (parts[0] === '#' && parts.includes('%CPU') && parts.includes('RSS')) {
@@ -85,22 +90,84 @@ export function parsePidstat(raw, { serverPid, generatorPid, seconds }) {
       const row = Object.fromEntries(
         columns.map((column, i) => [column, parts[i]]),
       );
-      samples.push({
+      const sample = {
         timestamp: Number(parts[0]),
         pid: Number(row.PID),
         cpu: finite(Number(row['%CPU']), '%CPU'),
         rssKiB: finite(Number(row.RSS), 'RSS'),
-      });
+      };
+      samples.push(sample);
+      if (
+        !report ||
+        report.timestamp !== sample.timestamp ||
+        report.samples.some((previous) => previous.pid === sample.pid)
+      ) {
+        report = { timestamp: sample.timestamp, samples: [] };
+        reports.push(report);
+      }
+      report.samples.push(sample);
     }
   }
+  let selected = samples;
+  let coverage;
+  if (timing?.schemaVersion === 2) {
+    if (
+      !timing.execAnchor?.executing ||
+      !trace ||
+      trace.length !== reports.length
+    )
+      throw new Error('Missing pidstat monotonic coverage trace');
+    const start = BigInt(timing.execAnchor.monotonicNs);
+    const offset = (frame) =>
+      Number(BigInt(frame.receivedMonotonicNs) - start) / 1e9;
+    const close = Number(BigInt(timing.endedMonotonicNs) - start) / 1e9;
+    if (close < loadSeconds || close - loadSeconds > 7)
+      throw new Error('Invalid oha load/close timing');
+    for (const [index, frame] of trace.entries()) {
+      const actual = reports[index];
+      if (
+        actual.timestamp !== frame.timestamp ||
+        JSON.stringify(actual.samples.map((s) => s.pid)) !==
+          JSON.stringify(frame.pids)
+      )
+        throw new Error('Pidstat trace does not match raw reports');
+      if (
+        index &&
+        (offset(frame) <= offset(trace[index - 1]) ||
+          offset(frame) - offset(trace[index - 1]) > 1.5)
+      )
+        throw new Error('Lost pidstat samples: monotonic gap or duplicate');
+    }
+    // Baseline precedes load. Use only interval endpoints inside the oha window;
+    // serialization/printing/exit time is preserved separately, never added to it.
+    const indexes = trace.flatMap((frame, index) =>
+      offset(frame) > 0 && offset(frame) <= loadSeconds ? [index] : [],
+    );
+    if (!indexes.length || !trace.some((frame) => offset(frame) <= 0))
+      throw new Error('Lost pidstat samples: missing baseline or load samples');
+    selected = indexes.flatMap((index) => reports[index].samples);
+    coverage = {
+      clock: 'MONOTONIC_RECEIPT',
+      firstOffsetSeconds: offset(trace[indexes[0]]),
+      lastOffsetSeconds: offset(trace[indexes.at(-1)]),
+      loadSeconds,
+      processCloseSeconds: close,
+      postLoadSeconds: close - loadSeconds,
+    };
+    if (
+      coverage.firstOffsetSeconds > 1.5 ||
+      loadSeconds - coverage.lastOffsetSeconds > 1.5
+    )
+      throw new Error('Lost pidstat samples: load boundaries not covered');
+  }
   const groups = [serverPid, generatorPid].map((pid) =>
-    samples.filter((sample) => sample.pid === pid),
+    selected.filter((sample) => sample.pid === pid),
   );
   for (const group of groups) {
-    if (group.length < Math.max(2, Math.floor(seconds)))
+    if (group.length < Math.max(2, Math.floor(seconds) - (coverage ? 1 : 0)))
       throw new Error('Lost pidstat samples: insufficient coverage');
     for (let i = 1; i < group.length; i++) {
-      if (group[i].timestamp - group[i - 1].timestamp !== 1)
+      if (!coverage && group[i].timestamp - group[i - 1].timestamp !== 1)
         throw new Error('Lost pidstat samples: timestamp gap or duplicate');
     }
   }
@@ -115,6 +182,7 @@ export function parsePidstat(raw, { serverPid, generatorPid, seconds }) {
     sampleCount: groups[0].length,
     firstSampleEpoch: groups[0][0].timestamp,
     lastSampleEpoch: groups[0].at(-1).timestamp,
+    ...(coverage ? { coverage } : {}),
   };
 }
 
@@ -166,9 +234,10 @@ export function validateMetrics(metrics, config, timing) {
       `Generator saturation: ${normalized.toFixed(2)}% of declared capacity`,
     );
   if (
-    metrics.firstSampleEpoch < timing.startedEpochMs / 1000 - 1 ||
-    metrics.firstSampleEpoch > timing.startedEpochMs / 1000 + 1.5 ||
-    metrics.lastSampleEpoch < timing.endedEpochMs / 1000 - 1.5
+    !metrics.coverage &&
+    (metrics.firstSampleEpoch < timing.startedEpochMs / 1000 - 1 ||
+      metrics.firstSampleEpoch > timing.startedEpochMs / 1000 + 1.5 ||
+      metrics.lastSampleEpoch < timing.endedEpochMs / 1000 - 1.5)
   )
     throw new Error('Lost pidstat samples: measurement boundaries not covered');
   if (

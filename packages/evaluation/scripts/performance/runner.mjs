@@ -17,6 +17,7 @@ import {
 } from './io.mjs';
 import { parseOha, validateMetrics } from './metrics.mjs';
 import { executionMetrics, generateReport } from './report.mjs';
+import { sampleTrace } from './sample-trace.mjs';
 import { SCENARIOS, verifyResponses } from './scenarios.mjs';
 import { buildPlan, validateConfig } from './schedule.mjs';
 
@@ -343,6 +344,7 @@ export async function runEvaluation(
         await message(generator);
         await applyAffinity('generator', generator.child.pid);
         execution.generatorPid = generator.child.pid;
+        const trace = sampleTrace([server.child.pid, generator.child.pid]);
         monitor = await startProcess(
           metadata.pidstat,
           [
@@ -356,7 +358,26 @@ export async function runEvaluation(
           ],
           executionDirectory,
           'measurement-pidstat',
+          false,
+          trace.line,
         );
+        let traceTimeout;
+        try {
+          await Promise.race([
+            trace.first,
+            monitor.done.then(() => {
+              throw new Error('pidstat exited before its baseline sample');
+            }),
+            new Promise((_, reject) => {
+              traceTimeout = setTimeout(
+                () => reject(new Error('pidstat baseline timeout')),
+                5000,
+              );
+            }),
+          ]);
+        } finally {
+          clearTimeout(traceTimeout);
+        }
         execution.commands.push(
           ...[generator, monitor].map((proc) => ({
             binary: proc.binary,
@@ -369,9 +390,13 @@ export async function runEvaluation(
           before,
         );
         execution.timing = {
+          schemaVersion: 2,
           startedEpochMs: Date.now(),
           startedMonotonicNs: process.hrtime.bigint().toString(),
         };
+        generator.child.once('message', (anchor) => {
+          execution.timing.execAnchor = anchor;
+        });
         generator.child.send({ start: true });
         await wait(
           generator,
@@ -380,6 +405,10 @@ export async function runEvaluation(
         execution.timing.endedEpochMs = Date.now();
         execution.timing.endedMonotonicNs = process.hrtime.bigint().toString();
         await stopProcess(monitor);
+        await json(
+          path.join(executionDirectory, 'measurement-pidstat-trace.json'),
+          trace.frames,
+        );
         await json(
           path.join(executionDirectory, 'contention-after.json'),
           await contentionSnapshot(),

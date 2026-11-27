@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { writeSync } from 'node:fs';
 import {
   open,
   readFile,
@@ -89,24 +90,50 @@ export async function command(binary, args, options = {}) {
     );
   return { stdout, stderr };
 }
-export async function startProcess(binary, args, directory, name, ipc = false) {
+export async function startProcess(
+  binary,
+  args,
+  directory,
+  name,
+  ipc = false,
+  observeLine,
+) {
   const stdout = await open(path.join(directory, `${name}.stdout`), 'w', 0o600);
   const stderr = await open(path.join(directory, `${name}.stderr`), 'w', 0o600);
   const child = spawn(binary, args, {
     env: { ...process.env, LC_ALL: 'C', TZ: 'UTC', NODE_ENV: 'production' },
-    stdio: ['ignore', stdout.fd, stderr.fd, ...(ipc ? ['ipc'] : [])],
+    stdio: [
+      'ignore',
+      observeLine ? 'pipe' : stdout.fd,
+      stderr.fd,
+      ...(ipc ? ['ipc'] : []),
+    ],
   });
+  let pending = '';
+  if (observeLine)
+    child.stdout.on('data', (bytes) => {
+      writeSync(stdout.fd, bytes);
+      pending += bytes.toString();
+      let end;
+      while ((end = pending.indexOf('\n')) >= 0) {
+        observeLine(pending.slice(0, end));
+        pending = pending.slice(end + 1);
+      }
+    });
   const done = new Promise((resolve) => {
     child.once('error', (error) =>
       resolve({ code: null, error: error.message }),
     );
-    child.once('close', (code, signal) => resolve({ code, signal }));
+    child.once('close', async (code, signal) => {
+      if (observeLine) await stdout.close();
+      resolve({ code, signal });
+    });
   });
   let readiness;
   if (ipc) {
     readiness = new Promise((resolve) => child.once('message', resolve));
   }
-  await Promise.all([stdout.close(), stderr.close()]);
+  await Promise.all([...(observeLine ? [] : [stdout.close()]), stderr.close()]);
   return { child, done, binary, args, readiness };
 }
 export async function stopProcess(process) {

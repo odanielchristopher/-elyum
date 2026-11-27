@@ -1,7 +1,7 @@
 #!/bin/bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive AWS_DEFAULT_REGION=us-east-1 AWS_PAGER='' LC_ALL=C TZ=UTC
-export PATH=/opt/elyum-node/bin:/usr/local/bin:/usr/bin:/bin
+export PATH=/opt/elyum-node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 BUCKET='__BUCKET__'
 PREFIX='__PREFIX__'
 PILOT_ID='__ID__'
@@ -11,27 +11,22 @@ mkdir -p /var/lib/elyum-pilot
 exec > >(tee -a /var/log/elyum-pilot.log) 2>&1
 # This timer is independent of Node and established before installation.
 systemd-run --unit=elyum-local-limit --on-active=170m /sbin/shutdown -h now
+# Embedded from the same committed source; available even if installation fails.
+printf '%s' '__FINALIZER_BASE64__' | base64 -d >/var/lib/elyum-pilot/finalize.py
 finish() {
   code=$?
   trap - EXIT
-  if command -v aws >/dev/null 2>&1; then
-    timeout 90 aws s3 cp /var/log/elyum-pilot.log "s3://$BUCKET/$PREFIX/control/bootstrap.log" --only-show-errors || true
-    if ! aws s3api head-object --bucket "$BUCKET" --key "$PREFIX/terminal.json" >/dev/null 2>&1; then
-      PILOT_EXIT_CODE="$code" PILOT_STAGE="$STAGE" PILOT_ID="$PILOT_ID" python3 - <<'PY'
-import json,os,datetime
-from pathlib import Path
-obj={'id':os.environ['PILOT_ID'],'state':'FAILED','reason':'Guest exited during '+os.environ['PILOT_STAGE'],'exitCode':int(os.environ['PILOT_EXIT_CODE']),'endedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-Path('/var/lib/elyum-pilot/bootstrap-terminal.json').write_text(json.dumps(obj,indent=2))
-PY
-      timeout 90 aws s3 cp /var/lib/elyum-pilot/bootstrap-terminal.json "s3://$BUCKET/$PREFIX/terminal.json" --only-show-errors || true
-      printf '# Elyum pilot failed\n\nGuest stage: %s; exit: %s. See control/bootstrap.log and checkpoints.\n' "$STAGE" "$code" >/var/lib/elyum-pilot/bootstrap-summary.md
-      timeout 60 aws s3 cp /var/lib/elyum-pilot/bootstrap-summary.md "s3://$BUCKET/$PREFIX/summary.md" --only-show-errors || true
-    fi
-  fi
-  sync
-  shutdown -h now
+  set +e
+  /usr/bin/python3 /var/lib/elyum-pilot/finalize.py --root /var/lib/elyum-pilot \
+    --bucket "$BUCKET" --prefix "$PREFIX" --id "$PILOT_ID" --code "$code" --stage "$STAGE"
+  # The Python finally block requests shutdown even when publication fails.
+  # Absolute fallback also covers failure to start the finalizer itself.
+  /sbin/shutdown -h +1
+  exit "$code"
 }
 trap finish EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 apt-get update -qq
 apt-get install -y -qq curl ca-certificates unzip git sysstat util-linux python3 xz-utils
 curl --fail --location --retry 2 -o /tmp/awscli.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.4.zip
