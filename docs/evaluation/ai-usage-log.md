@@ -281,3 +281,26 @@
   validação completa na EC2 continua pendente. Não houve medição AWS nova,
   combinação com as 15 medições históricas, escolha de cargas, congelamento do
   protocolo, implementação M1–M3 ou coleta oficial.
+
+## 27 de novembro de 2026 — Preflight S3 auditado antes de nova campanha
+
+- Autor autorizou investigar o HEAD404, corrigir o preflight e executar outro piloto
+  completo somente após gates locais e prova real isolada. Campanhas anteriores
+  permanecem intactas e suas medições não serão incorporadas à nova matriz.
+- Assistência de IA: conferência de bucket/chave/região/ordem/identidade e HEAD/GET
+  do objeto histórico; fronteira AWS CLI com metadata HTTP em allowlist, sem debug
+  bruto/credenciais; leitura pós-PUT limitada a três tentativas/40s, com SHA-256,
+  tamanho e versão. Não se atribui causa ao404 além das evidências disponíveis.
+- Primeiro ensaio isolado teve uploads íntegros e reprovação no parser do404 de
+  ausência após remover o bucket. Registro FAILED preservado. Parser corrigido e
+  testado para a anotação de retry do CLI; novo ensaio s3check-20261127t124100z
+  SUCCEEDED, com nove respostas200 e bucket de prova removido. Nenhuma EC2 criada
+  durante esses ensaios. Relatório e auditoria serão entradas da nova campanha.
+- Gates: 400 Vitest,20 Node, oito casos Python de S3 e dez de ciclo de vida, tipos
+  do pacote/TS6, lint/formatação e sintaxe shell/Python. Nenhuma aplicação medida,
+  M1–M3 ou critério de desempenho foi alterado. Trace temporal e finalização
+  corrigidos continuam sujeitos à validação na nova EC2.
+- Plano/SHA/versões registrados antes da VM; relato no
+  [diagnóstico S3](./reports/e3-s3-preflight-investigation-2026-11-27.md) e
+  [plano prospectivo](./e3-aws-pilot-s3-plan-2026-11-27.md). Protocolo continua
+  rascunho e perf:collect não foi executado.

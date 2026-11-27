@@ -13,6 +13,9 @@ import tempfile
 import sys
 import signal
 import time
+import io
+
+from aws_trace import AuditedCli, verified_upload
 
 REGION = 'us-east-1'
 ROOT = Path(__file__).resolve().parents[4]
@@ -43,23 +46,13 @@ class Control:
         for field, value in {'vmRoleName': self.spec['id'] + '-vm', 'schedulerRoleName': self.spec['id'] + '-stop', 'profile': self.spec['id'] + '-vm', 'scheduleGroup': self.spec['id']}.items():
             self.state.setdefault(field, value)
         self.directory.mkdir(parents=True, exist_ok=True)
+        self.cli = AuditedCli(self.directory / 'operations.jsonl', profile=self.spec.get('controllerProfile', 'default'))
 
     def record(self):
         save(self.file, self.state)
 
     def aws(self, *args, optional=False):
-        command = ['aws', '--region', REGION, '--no-cli-pager', '--cli-connect-timeout', '5', '--cli-read-timeout', '20', '--output', 'json', *args]
-        try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=90, env={**os.environ, 'AWS_MAX_ATTEMPTS': '2', 'AWS_RETRY_MODE': 'standard'})
-        except subprocess.TimeoutExpired:
-            result = subprocess.CompletedProcess(command, 124, '', 'AWS CLI process timeout')
-        with (self.directory / 'operations.jsonl').open('a') as log:
-            log.write(json.dumps({'at': now(), 'command': command, 'returncode': result.returncode, 'stderr': result.stderr}) + '\n')
-        if result.returncode:
-            if optional and ('NoSuchEntity' in result.stderr or 'ResourceNotFoundException' in result.stderr or 'NoSuchKey' in result.stderr or '(404)' in result.stderr or 'InvalidInstanceID.NotFound' in result.stderr or 'InvalidVolume.NotFound' in result.stderr or 'InvalidGroup.NotFound' in result.stderr):
-                return None
-            raise RuntimeError(result.stderr.strip())
-        return json.loads(result.stdout) if result.stdout.strip() else {}
+        return self.cli.call(*args, optional=optional, timeout=90)
 
     def download(self, key, local, optional=False):
         response = self.aws('s3api', 'get-object', '--bucket', self.spec['bucket'], '--key', key, '--checksum-mode', 'ENABLED', str(local), optional=optional)
@@ -75,17 +68,7 @@ class Control:
         return 'file://' + str(file)
 
     def upload(self, local, key):
-        data = Path(local).read_bytes()
-        checksum = base64.b64encode(hashlib.sha256(data).digest()).decode()
-        response = self.aws('s3api', 'put-object', '--bucket', self.spec['bucket'], '--key', key, '--body', str(local), '--checksum-algorithm', 'SHA256', '--checksum-sha256', checksum, '--server-side-encryption', 'AES256')
-        head = self.aws('s3api', 'head-object', '--bucket', self.spec['bucket'], '--key', key, '--checksum-mode', 'ENABLED')
-        if response.get('ChecksumSHA256') != checksum or head.get('ChecksumSHA256') != checksum or head['ContentLength'] != len(data):
-            raise RuntimeError('Control-plane S3 integrity mismatch: ' + key)
-        downloaded = self.directory / 'control-download.tmp'
-        self.aws('s3api', 'get-object', '--bucket', self.spec['bucket'], '--key', key, str(downloaded))
-        if downloaded.read_bytes() != data: raise RuntimeError('Control-plane S3 retrieval mismatch: ' + key)
-        downloaded.unlink()
-        return {'key': key, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'versionId': response.get('VersionId'), 'downloadVerifiedAt': now()}
+        return verified_upload(self.cli, local, self.spec['bucket'], key)
 
     def put_json(self, name, data):
         file = self.directory / ('upload-' + name.replace('/', '-') + '.json')
@@ -103,6 +86,9 @@ class Control:
     def prepare_resources(self):
         spec = self.spec
         bucket = spec['bucket']
+        identity = self.aws('sts', 'get-caller-identity')
+        if identity['Account'] != spec['account']: raise RuntimeError('AWS identity changed after preflight')
+        if not spec.get('s3Preflight', {}).get('state') == 'SUCCEEDED': raise RuntimeError('A successful isolated S3 preflight is required before provisioning')
         self.aws('s3api', 'create-bucket', '--bucket', bucket)
         self.state['bucketCreated'] = True
         self.record()
@@ -117,7 +103,7 @@ class Control:
         initial = self.directory / 'summary-initial.md'
         initial.write_text('# Elyum AWS pilot\n\nState: INCOMPLETE\n\nPreparation in progress. Planned executions: ' + str(spec['plannedExecutions']) + '. No official collection.\n')
         self.upload(initial, spec['prefix'] + '/summary.md')
-        for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md']:
+        for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl']:
             self.upload(self.directory / filename, spec['prefix'] + '/inputs/' + filename)
         self.upload(Path(spec['bundle']), spec['prefix'] + '/inputs/source.tar.gz')
         sg = self.aws('ec2', 'create-security-group', '--group-name', spec['id'], '--description', 'Elyum pilot loopback only; no ingress', '--vpc-id', spec['vpc'], '--tag-specifications', json.dumps([{'ResourceType': 'security-group', 'Tags': [{'Key': 'ElyumPilotId', 'Value': spec['id']}]}]))['GroupId']
@@ -152,7 +138,11 @@ class Control:
         if kind == 'canary':
             script = '#!/bin/bash\nset -eu\nsystemd-run --unit=elyum-canary-local-limit --on-active=15m /sbin/shutdown -h now\necho "EL YUM DEADLINE CANARY: no application load"\nnohup sleep 900 >/dev/null 2>&1 &\n'
         else:
-            script = (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__FINALIZER_BASE64__', base64.b64encode((HERE / 'finalize.py').read_bytes()).decode())
+            support = io.BytesIO()
+            with tarfile.open(fileobj=support, mode='w:gz') as archive:
+                for name in ['finalize.py', 'aws_trace.py']:
+                    data = (HERE / name).read_bytes(); entry = tarfile.TarInfo(name); entry.size = len(data); entry.mode = 0o600; archive.addfile(entry, io.BytesIO(data))
+            script = (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__SUPPORT_BASE64__', base64.b64encode(support.getvalue()).decode())
         if len(script.encode()) > 16384: raise RuntimeError('EC2 user-data exceeds 16 KiB before launch')
         data = base64.b64encode(script.encode()).decode()
         request = {'ImageId': spec['ami'], 'InstanceType': 'c6i.xlarge', 'MinCount': 1, 'MaxCount': 1, 'ClientToken': spec['id'] + '-' + kind, 'NetworkInterfaces': [{'DeviceIndex': 0, 'SubnetId': spec['subnet'], 'AssociatePublicIpAddress': True, 'Groups': [self.state['securityGroup']]}], 'BlockDeviceMappings': [{'DeviceName': '/dev/sda1', 'Ebs': {'VolumeSize': 20, 'VolumeType': 'gp3', 'Iops': 3000, 'Throughput': 125, 'Encrypted': True, 'DeleteOnTermination': True}}], 'MetadataOptions': {'HttpEndpoint': 'enabled', 'HttpTokens': 'required', 'HttpPutResponseHopLimit': 1}, 'InstanceInitiatedShutdownBehavior': 'terminate', 'DisableApiTermination': False, 'Monitoring': {'Enabled': False}, 'UserData': data, 'TagSpecifications': [{'ResourceType': resource, 'Tags': [{'Key': 'ElyumPilotId', 'Value': spec['id']}, {'Key': 'Name', 'Value': spec['id'] + '-' + kind}, {'Key': 'Report', 'Value': f's3://{spec["bucket"]}/{spec["prefix"]}/summary.md'}]} for resource in ['instance', 'volume']]}
@@ -359,7 +349,7 @@ class Control:
             print(json.dumps(self.state), flush=True)
 
 
-def prepare(directory, preflight_file=None, untracked_evidence=()):
+def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=None):
     directory = Path(directory).resolve()
     if (directory / 'resources.json').exists() or (directory / 'pilot-spec.json').exists():
         raise RuntimeError('Campaign already prepared; do not replace or restart it')
@@ -377,6 +367,15 @@ def prepare(directory, preflight_file=None, untracked_evidence=()):
     if age > dt.timedelta(hours=2): raise RuntimeError('Price and identity preflight is too old')
     if preflight['prices']['ec2'][0]['rate']['pricePerUnit']['USD'] != '0.1700000000':
         raise RuntimeError('EC2 cost changed; review the pilot budget before launch')
+    if not s3_preflight: raise RuntimeError('Provide the successful isolated --s3-preflight report')
+    s3_result = json.loads(Path(s3_preflight).read_text())
+    if s3_result['state'] != 'SUCCEEDED' or s3_result['region'] != REGION or s3_result['identity']['Account'] != preflight['identity']['Account']:
+        raise RuntimeError('S3 preflight failed or identity/region mismatch')
+    if dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(s3_result['endedAt']) > dt.timedelta(hours=2): raise RuntimeError('S3 preflight is too old')
+    for name, expected in s3_result['implementationHashes'].items():
+        if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != expected: raise RuntimeError('S3 preflight code changed: ' + name)
+    save(directory / 's3-preflight.json', s3_result)
+    (directory / 's3-preflight-audit.jsonl').write_bytes((Path(s3_preflight).parent / 'aws-http.jsonl').read_bytes())
     spec = json.loads((ROOT / 'packages/evaluation/benchmarks/aws-pilot.json').read_text())
     spec.update({'id': directory.name, 'account': preflight['identity']['Account'], 'assets': preflight['assets'], 'codeSha': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()})
     if not spec['id'].startswith('e3p-') or len(spec['id']) > 40: raise RuntimeError('Use a short e3p- campaign identifier')
@@ -389,6 +388,8 @@ def prepare(directory, preflight_file=None, untracked_evidence=()):
         subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', '--no-tags', str(ROOT), 'HEAD'], check=True)
         subprocess.run(['git', '-C', str(snapshot), 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
         with tarfile.open(bundle, 'w:gz') as archive: archive.add(snapshot, arcname='.')
+    spec['s3Preflight'] = {k: s3_result[k] for k in ['id', 'state', 'endedAt', 'implementationHashes']}
+    spec['controllerProfile'] = preflight.get('profile', 'default')
     spec['excludedUntrackedEvidence'] = [{'path': name, 'sha256': hashlib.sha256((ROOT / name).read_bytes()).hexdigest()} for name in sorted(untracked)]
     spec['bundle'] = str(bundle)
     spec['bundleSha256'] = hashlib.sha256(bundle.read_bytes()).hexdigest()
@@ -407,10 +408,11 @@ def main():
     parser.add_argument('action', choices=['prepare', 'run', 'status', 'cleanup'])
     parser.add_argument('--directory', required=True)
     parser.add_argument('--preflight')
+    parser.add_argument('--s3-preflight')
     parser.add_argument('--untracked-evidence', action='append', default=[])
     args = parser.parse_args()
     if args.action == 'prepare':
-        prepare(args.directory, args.preflight, args.untracked_evidence)
+        prepare(args.directory, args.preflight, args.untracked_evidence, args.s3_preflight)
         return 0
     control = Control(args.directory)
     def interrupted(signum, frame): raise ControllerInterrupted('Controller interrupted by signal ' + str(signum))

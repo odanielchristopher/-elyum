@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parents[2] / 'scripts/aws-pilot'
+sys.path.insert(0,str(HERE))
 def module(name):
     spec = importlib.util.spec_from_file_location(name, HERE / (name + '.py'))
     value = importlib.util.module_from_spec(spec)
@@ -121,7 +122,7 @@ class Lifecycle(unittest.TestCase):
             FakeControl(root)
             code = """
 import importlib.util, pathlib, sys, time
-spec=importlib.util.spec_from_file_location('pilotctl',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+sys.path.insert(0,str(pathlib.Path(sys.argv[1]).parent));spec=importlib.util.spec_from_file_location('pilotctl',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 def prepare(self):
  pathlib.Path(self.directory,'ready').write_text('ready');time.sleep(3600)
 def aws(self,*args,**kw):

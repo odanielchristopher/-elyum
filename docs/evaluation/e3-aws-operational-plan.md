@@ -194,3 +194,13 @@ e publicação; `control/final-state.json` é o desfecho operacional após limpe
 Todos os uploads são conferidos também por recuperação. Scheduler continua
 independente e não foi substituído por Lambda/alarmes adicionais. Protocolo
 e coleta oficial continuam pendentes de revisão humana.
+
+## Gate S3 antes da próxima campanha
+
+A próxima tentativa segue o [plano após preflight S3](./e3-aws-pilot-s3-plan-2026-11-27.md).
+Exigir prova isolada de PUT/HEAD/GET, tamanho/SHA-256/versão, identidade/região e
+metadados HTTP sem credenciais. Verificações pós-PUT têm até três tentativas de
+leitura/40 s, sem repetir PUT, com cada resposta preservada. Ausência persistente,
+transporte ou conteúdo divergente falham. O histórico das duas campanhas FAILED
+não é reescrito. Diagnóstico e resultado real no
+[relatório S3](./reports/e3-s3-preflight-investigation-2026-11-27.md).

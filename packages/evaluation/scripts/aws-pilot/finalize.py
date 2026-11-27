@@ -57,6 +57,7 @@ def finalize(root, bucket, prefix, pilot_id, code, stage, run=execute, shutdown=
             raise RuntimeError('Benchmark process group is still active: ' + state)
         record['processesStopped'] = True
         if Path(log).exists(): upload(Path(log), 'control/bootstrap.log')
+        if (root / 'aws-http.jsonl').exists(): upload(root / 'aws-http.jsonl', 'control/aws-http-guest.jsonl')
         remote = root / 'verified-terminal.json'
         run(['aws', '--region', 'us-east-1', '--cli-connect-timeout', '5', '--cli-read-timeout', '10', 's3api', 'get-object', '--bucket', bucket, '--key', prefix + '/terminal.json', '--checksum-mode', 'ENABLED', str(remote)])
         terminal = json.loads(remote.read_text())

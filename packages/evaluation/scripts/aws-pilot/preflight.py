@@ -1,9 +1,13 @@
 import datetime,hashlib,json,subprocess,urllib.request
 from pathlib import Path
+from aws_trace import AuditedCli
+import os
 root=Path(__file__).resolve().parents[4]
 folder=root/'packages/evaluation/results/aws/preflight'
 folder.mkdir(parents=True,exist_ok=True)
-def aws(*args):return json.loads(subprocess.check_output(['aws','--region','us-east-1','--output','json',*args],text=True))
+profile=os.environ.get('AWS_PROFILE','default')
+cli=AuditedCli(folder/'aws-http.jsonl',profile=profile)
+def aws(*args):return cli.call(*args,timeout=90)
 def price(service,filters):
  result=aws('pricing','get-products','--service-code',service,'--filters',json.dumps([{'Type':'TERM_MATCH','Field':k,'Value':v} for k,v in filters.items()]),'--max-results','100')
  rows=[]
@@ -29,6 +33,6 @@ for name,url in [('node','https://nodejs.org/dist/v24.15.0/node-v24.15.0-linux-x
  assets[name]={'url':url,'sha256':hashlib.sha256(file.read_bytes()).hexdigest(),'bytes':file.stat().st_size}
 shas=urllib.request.urlopen('https://nodejs.org/dist/v24.15.0/SHASUMS256.txt').read().decode()
 assert assets['node']['sha256']+'  node-v24.15.0-linux-x64.tar.xz' in shas
-result={'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'identity':identity,'ami':{k:ami[k] for k in ['ImageId','Name','OwnerId','RootDeviceName','Architecture','State']},'prices':prices,'assets':assets,'region':'us-east-1'}
+result={'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'identity':identity,'ami':{k:ami[k] for k in ['ImageId','Name','OwnerId','RootDeviceName','Architecture','State']},'prices':prices,'assets':assets,'region':'us-east-1','profile':profile}
 (folder/'preflight.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps({'identity':identity,'ami':result['ami'],'rates':{k:[x['rate']['pricePerUnit'] for x in v] for k,v in prices.items()},'assets':assets},indent=2))

@@ -244,3 +244,15 @@ describe('AWS campaign publication authority', () => {
     expect(result.stderr).toContain('OK');
   });
 });
+
+describe('Audited S3 preflight boundary', () => {
+  it('should verify success, transient and persistent 404, divergent data, transport and secret-safe tracing', async () => {
+    const { execFile } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const result = await promisify(execFile)('python3', [
+      new URL('./s3-preflight-cases.py', import.meta.url).pathname,
+    ]);
+    expect(result.stderr).toContain('Ran 8 tests');
+    expect(result.stderr).toContain('OK');
+  }, 15000);
+});

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive AWS_DEFAULT_REGION=us-east-1 AWS_PAGER='' LC_ALL=C TZ=UTC
-export PATH=/opt/elyum-node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH=/var/lib/elyum-pilot/bin:/opt/elyum-node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 BUCKET='__BUCKET__'
 PREFIX='__PREFIX__'
 PILOT_ID='__ID__'
@@ -12,7 +12,15 @@ exec > >(tee -a /var/log/elyum-pilot.log) 2>&1
 # This timer is independent of Node and established before installation.
 systemd-run --unit=elyum-local-limit --on-active=170m /sbin/shutdown -h now
 # Embedded from the same committed source; available even if installation fails.
-printf '%s' '__FINALIZER_BASE64__' | base64 -d >/var/lib/elyum-pilot/finalize.py
+printf '%s' '__SUPPORT_BASE64__' | base64 -d | tar -xz -C /var/lib/elyum-pilot
+mkdir -p /var/lib/elyum-pilot/bin
+export ELYUM_AWS_BINARY=/usr/local/bin/aws ELYUM_AWS_AUDIT_LOG=/var/lib/elyum-pilot/aws-http.jsonl
+cat >/var/lib/elyum-pilot/bin/aws <<'AWS_WRAPPER'
+#!/bin/bash
+if [ "${1:-}" = --version ]; then exec /usr/local/bin/aws --version; fi
+exec /usr/bin/python3 /var/lib/elyum-pilot/aws_trace.py "$@"
+AWS_WRAPPER
+chmod 0755 /var/lib/elyum-pilot/bin/aws
 finish() {
   code=$?
   trap - EXIT
@@ -106,6 +114,7 @@ systemd-run --unit=elyum-benchmark --property=Type=exec --property=KillMode=cont
   --property=RuntimeMaxSec=150m --property=TimeoutStopSec=180 --wait --pipe \
   --working-directory=/opt/elyum --setenv=PATH="$PATH" --setenv=AWS_DEFAULT_REGION=us-east-1 \
   --setenv=AWS_PAGER= --setenv=LC_ALL=C --setenv=TZ=UTC \
+  --setenv=ELYUM_AWS_BINARY="$ELYUM_AWS_BINARY" --setenv=ELYUM_AWS_AUDIT_LOG="$ELYUM_AWS_AUDIT_LOG" \
   /opt/elyum-node/bin/node packages/evaluation/scripts/aws-pilot/guest.mjs \
   /var/lib/elyum-pilot/runtime-spec.json /var/lib/elyum-pilot/results
 STAGE=completed
