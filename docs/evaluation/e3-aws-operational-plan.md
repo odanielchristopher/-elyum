@@ -219,3 +219,20 @@ após sucesso, com show=0/MainPID=0/inactive. O finalizador verifica esse estado
 de parar e reconfere grupos ativos após stop. Falhas reais não são ignoradas.
 Gates, preflight S3 e nova proveniência antecedem outra VM. Scheduler e demais
 limites permanecem; este registro não aprova o protocolo nem autoriza coleta oficial.
+
+## Recuperação de transporte — após e3p-20261127t135800z
+
+O [diagnóstico e ensaio isolado](./reports/e3-s3-transport-recovery-2026-11-27.md)
+e o [novo plano](./e3-aws-pilot-transport-plan-2026-11-27.md) substituem, para a
+próxima campanha, a interrupção imediata por transporte descrita no gate S3 anterior.
+PUT/HEAD/GET têm até três tentativas/40s por chamada (orçamento do chamador pode
+reduzir esse prazo), com backoff1/2s e auditoria de cada resultado. PUT congela os
+bytes; resposta perdida pode gerar outra versão igual. HEAD/GET precisam confirmar
+versão/tamanho/SHA-256/bytes. Autorização, divergência e esgotamento falham; não se
+repete medição. Os registros históricos não são reescritos.
+
+Sem terminal de guest, final-state declara NOT_PRODUCED/produced=false/key=null;
+consulta indisponível declara UNVERIFIED/produced=null/key=null. O controlador
+não cria terminal de medição retrospectivo nem publica link ausente como entregue.
+Limpeza, finalização e Scheduler continuam independentes de entrega bem-sucedida.
+Nenhuma Lambda/alarmes adicionais; protocolo continua em revisão.

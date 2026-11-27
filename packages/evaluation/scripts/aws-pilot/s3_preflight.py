@@ -12,11 +12,22 @@ import subprocess
 from aws_trace import AuditedCli, verified_upload
 
 
-def probe(directory):
+def probe(directory, simulate_transport=False):
     root = Path(directory).resolve();root.mkdir(parents=True, exist_ok=True)
     report_file = root / 'result.json'
     if report_file.exists(): raise RuntimeError('Use another isolated preflight directory')
     cli = AuditedCli(root / 'aws-http.jsonl', profile=os.environ.get('AWS_PROFILE', 'default'))
+    faults = []
+    if simulate_transport:
+        native_run = cli.run
+        def inject(command, **kwargs):
+            operation = command[command.index('s3api') + 1] if 's3api' in command else None
+            if operation in {'put-object','head-object','get-object'} and operation not in faults:
+                faults.append(operation)
+                cli.log({'event':'SIMULATED_TRANSPORT_FAULT', 'at':dt.datetime.now(dt.timezone.utc).isoformat(), 'operation':operation, 'beforeNetworkDispatch':True, 'purpose':'ISOLATED_RECOVERY_TEST_NOT_BENCHMARK'})
+                raise subprocess.TimeoutExpired('simulated-before-dispatch', kwargs['timeout'])
+            return native_run(command, **kwargs)
+        cli.run = inject
     identity = cli.call('sts', 'get-caller-identity')
     identifier = root.name
     bucket = 'elyum-e3-s3check-' + identity['Account'] + '-' + identifier
@@ -37,6 +48,8 @@ def probe(directory):
         for name, data in [('inputs/pilot-spec.json', json.dumps({'id':identifier,'kind':'ISOLATED_PREFLIGHT_NOT_A_BENCHMARK','nonce':secrets.token_hex(16),'padding':'x'*3600}).encode()), ('inputs/matrix.json', b'{"planned":44,"measured":false}\n'), ('inputs/source-sentinel.bin', secrets.token_bytes(32768))]:
             file = root / name.replace('/', '-');file.write_bytes(data)
             result['receipts'].append(verified_upload(cli, file, bucket, prefix + '/' + name))
+        result['simulatedTransportOperations'] = faults
+        if simulate_transport and set(faults) != {'put-object','head-object','get-object'}: raise RuntimeError('Recovery fault coverage incomplete')
         result['state'] = 'SUCCEEDED'
     except Exception as error: result['error'] = str(error)
     finally:
@@ -56,5 +69,5 @@ def probe(directory):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser();parser.add_argument('--directory', required=True);args = parser.parse_args()
-    raise SystemExit(0 if probe(args.directory)['state'] == 'SUCCEEDED' else 1)
+    parser = argparse.ArgumentParser();parser.add_argument('--directory', required=True);parser.add_argument('--simulate-first-transport', action='store_true');args = parser.parse_args()
+    raise SystemExit(0 if probe(args.directory, args.simulate_first_transport)['state'] == 'SUCCEEDED' else 1)

@@ -252,9 +252,9 @@ describe('Audited S3 preflight boundary', () => {
     const result = await promisify(execFile)('python3', [
       new URL('./s3-preflight-cases.py', import.meta.url).pathname,
     ]);
-    expect(result.stderr).toContain('Ran 8 tests');
+    expect(result.stderr).toContain('Ran 18 tests');
     expect(result.stderr).toContain('OK');
-  }, 15000);
+  }, 20000);
 });
 
 describe('Native EC2 launch serialization', () => {

@@ -41,7 +41,7 @@ curl --fail --location --retry 2 -o /tmp/awscli.zip https://awscli.amazonaws.com
 printf '%s  %s\n' '__AWSCLI_SHA256__' /tmp/awscli.zip | sha256sum --check
 unzip -q /tmp/awscli.zip -d /tmp/elyum-aws
 /tmp/elyum-aws/aws/install --update
-aws s3 cp "s3://$BUCKET/$PREFIX/inputs/pilot-spec.json" /var/lib/elyum-pilot/spec.json --only-show-errors
+aws s3api get-object --bucket "$BUCKET" --key "$PREFIX/inputs/pilot-spec.json" --checksum-mode ENABLED /var/lib/elyum-pilot/spec.json >/dev/null
 # Verify every externally downloaded executable against the checksums saved before launch.
 python3 - <<'PY'
 import hashlib,json,urllib.request,subprocess
@@ -67,7 +67,7 @@ oha --version
 pidstat -V
 lscpu --version
 STAGE=build
-aws s3 cp "s3://$BUCKET/$PREFIX/inputs/source.tar.gz" /var/lib/elyum-pilot/source.tar.gz --only-show-errors
+aws s3api get-object --bucket "$BUCKET" --key "$PREFIX/inputs/source.tar.gz" --checksum-mode ENABLED /var/lib/elyum-pilot/source.tar.gz >/dev/null
 # Bundle integrity is checked against the prelaunch record before executing it.
 EXPECTED_BUNDLE_SHA=$(python3 -c 'import json; print(json.load(open("/var/lib/elyum-pilot/spec.json"))["bundleSha256"])')
 printf '%s  %s\n' "$EXPECTED_BUNDLE_SHA" /var/lib/elyum-pilot/source.tar.gz | sha256sum --check
@@ -105,9 +105,9 @@ systemctl stop unattended-upgrades.service 2>/dev/null || true
 # Disallow unattended snap refresh during the pilot, while keeping SSM available.
 snap refresh --hold=3h 2>/dev/null || true
 dpkg-query -W >/var/lib/elyum-pilot/dpkg-versions.txt
-aws s3 cp /var/lib/elyum-pilot/identity.json "s3://$BUCKET/$PREFIX/control/identity.json" --only-show-errors
-aws s3 cp /var/lib/elyum-pilot/services-before.txt "s3://$BUCKET/$PREFIX/control/services-before.txt" --only-show-errors
-aws s3 cp /var/lib/elyum-pilot/dpkg-versions.txt "s3://$BUCKET/$PREFIX/control/dpkg-versions.txt" --only-show-errors
+aws verified-upload /var/lib/elyum-pilot/identity.json "$BUCKET" "$PREFIX/control/identity.json"
+aws verified-upload /var/lib/elyum-pilot/services-before.txt "$BUCKET" "$PREFIX/control/services-before.txt"
+aws verified-upload /var/lib/elyum-pilot/dpkg-versions.txt "$BUCKET" "$PREFIX/control/dpkg-versions.txt"
 STAGE=pilot
 # The benchmark cannot start until installation/build and the external deadline are complete.
 systemd-run --unit=elyum-benchmark --property=Type=exec --property=KillMode=control-group \

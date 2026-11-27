@@ -51,32 +51,61 @@ export async function uploadFile({
 }) {
   const bytes = await readFile(file);
   const checksum = createHash('sha256').update(bytes).digest('base64');
-  const args = [
-    's3api',
-    'put-object',
-    '--bucket',
-    bucket,
-    '--key',
-    key,
-    '--body',
-    file,
-    '--checksum-algorithm',
-    'SHA256',
-    '--checksum-sha256',
-    checksum,
-    '--server-side-encryption',
-    'AES256',
-    ...(immutable ? ['--if-none-match', '*'] : []),
-    '--output',
-    'json',
-  ];
-  let put;
+  const publication = await mkdtemp(
+    path.join(os.tmpdir(), 'elyum-publication-'),
+  );
+  const snapshot = path.join(publication, 'body');
+  await writeFile(snapshot, bytes);
   try {
-    put = JSON.parse(await invoke('aws', args, { signal }));
-  } catch (error) {
-    if (!immutable || !error.message.includes('PreconditionFailed'))
-      throw error;
-    const existing = JSON.parse(
+    const args = [
+      's3api',
+      'put-object',
+      '--bucket',
+      bucket,
+      '--key',
+      key,
+      '--body',
+      snapshot,
+      '--checksum-algorithm',
+      'SHA256',
+      '--checksum-sha256',
+      checksum,
+      '--server-side-encryption',
+      'AES256',
+      ...(immutable ? ['--if-none-match', '*'] : []),
+      '--output',
+      'json',
+    ];
+    let put;
+    try {
+      put = JSON.parse(await invoke('aws', args, { signal }));
+    } catch (error) {
+      if (!immutable || !error.message.includes('PreconditionFailed'))
+        throw error;
+      const existing = JSON.parse(
+        await invoke(
+          'aws',
+          [
+            's3api',
+            'head-object',
+            '--bucket',
+            bucket,
+            '--key',
+            key,
+            '--checksum-mode',
+            'ENABLED',
+            '--output',
+            'json',
+          ],
+          { signal },
+        ),
+      );
+      verifyReceipt(existing, bytes);
+      put = existing;
+    }
+    if (put.ChecksumSHA256 !== checksum)
+      throw new Error(`Upload checksum mismatch: ${key}`);
+    const head = JSON.parse(
       await invoke(
         'aws',
         [
@@ -94,51 +123,48 @@ export async function uploadFile({
         { signal },
       ),
     );
-    verifyReceipt(existing, bytes);
-    put = existing;
-  }
-  if (put.ChecksumSHA256 !== checksum)
-    throw new Error(`Upload checksum mismatch: ${key}`);
-  const head = JSON.parse(
-    await invoke(
-      'aws',
-      [
-        's3api',
-        'head-object',
-        '--bucket',
-        bucket,
-        '--key',
-        key,
-        '--checksum-mode',
-        'ENABLED',
-        '--output',
-        'json',
-      ],
-      { signal },
-    ),
-  );
-  verifyReceipt(head, bytes);
-  const temporary = await mkdtemp(path.join(os.tmpdir(), 'elyum-retrieve-'));
-  try {
-    const downloaded = path.join(temporary, 'object');
-    await invoke(
-      'aws',
-      ['s3api', 'get-object', '--bucket', bucket, '--key', key, downloaded],
-      { signal },
-    );
-    if (digest(await readFile(downloaded)) !== digest(bytes))
-      throw new Error(`S3 retrieval mismatch: ${key}`);
+    verifyReceipt(head, bytes);
+    if (!put.VersionId || head.VersionId !== put.VersionId)
+      throw new Error(`S3 version mismatch: ${key}`);
+    const temporary = await mkdtemp(path.join(os.tmpdir(), 'elyum-retrieve-'));
+    try {
+      const downloaded = path.join(temporary, 'object');
+      const get = JSON.parse(
+        await invoke(
+          'aws',
+          [
+            's3api',
+            'get-object',
+            '--bucket',
+            bucket,
+            '--key',
+            key,
+            '--checksum-mode',
+            'ENABLED',
+            downloaded,
+          ],
+          { signal },
+        ),
+      );
+      verifyReceipt(get, bytes);
+      if (get.VersionId !== head.VersionId)
+        throw new Error(`S3 version mismatch: ${key}`);
+      if (digest(await readFile(downloaded)) !== digest(bytes))
+        throw new Error(`S3 retrieval mismatch: ${key}`);
+    } finally {
+      await rm(temporary, { recursive: true, force: true });
+    }
+    return {
+      key,
+      bytes: bytes.length,
+      sha256: digest(bytes),
+      checksumSHA256: checksum,
+      versionId: put.VersionId,
+      downloadVerifiedAt: new Date().toISOString(),
+    };
   } finally {
-    await rm(temporary, { recursive: true, force: true });
+    await rm(publication, { recursive: true, force: true });
   }
-  return {
-    key,
-    bytes: bytes.length,
-    sha256: digest(bytes),
-    checksumSHA256: checksum,
-    versionId: put.VersionId,
-    downloadVerifiedAt: new Date().toISOString(),
-  };
 }
 export async function uploadJson(destination, data) {
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'elyum-upload-'));

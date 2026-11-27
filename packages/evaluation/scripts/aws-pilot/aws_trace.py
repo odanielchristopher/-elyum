@@ -79,6 +79,25 @@ class AuditedCli:
         self.logfile.chmod(0o600)
 
     def call(self, *args, optional=False, timeout=30, context=None):
+        # Only object publication/retrieval retries transport. Never retry EC2/IAM
+        # mutations or authorization/HTTP/integrity errors by this policy.
+        operation = args[args.index('s3api') + 1] if 's3api' in args else None
+        retryable = operation in {'put-object', 'head-object', 'get-object'}
+        deadline = time.monotonic() + min(timeout, 40)
+        for attempt in range(1, (3 if retryable else 1) + 1):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0: raise RuntimeError('S3 operation retry deadline exceeded')
+            details = {**(context or {}), 'operationAttempt': attempt, 'operationMaxAttempts': 3, 'operationMaxSeconds': min(timeout, 40)} if retryable else context
+            try:
+                return self._call_once(*args, optional=optional, timeout=min(15, remaining) if retryable else timeout, context=details)
+            except AwsError as error:
+                if not retryable or error.code != 'TRANSPORT_ERROR' or attempt == 3: raise
+                delay = min(attempt, max(0, deadline - time.monotonic()))
+                self.log({'event':'TRANSPORT_RETRY_SCHEDULED', 'at':now(), 'operation':operation, 'bucket':args[args.index('--bucket')+1] if '--bucket' in args else None, 'key':args[args.index('--key')+1] if '--key' in args else None, 'failedAttempt':attempt, 'nextAttempt':attempt+1, 'delaySeconds':delay, 'possiblePutCommitted':operation == 'put-object'})
+                if delay <= 0: raise
+                time.sleep(delay)
+
+    def _call_once(self, *args, optional=False, timeout=30, context=None):
         command = cli_command(args, self.profile, self.region)
         started = now(); clock = time.monotonic()
         record = {'startedAt': started, 'command': command, 'region': self.region, 'profile': self.profile or os.environ.get('AWS_PROFILE', 'ambient-default'), 'identity': self.identity, 'context': context}
@@ -89,7 +108,7 @@ class AuditedCli:
             if not result.returncode and not responses: error = {'Code':'AUDIT_METADATA_MISSING','Message':'No HTTP response metadata was captured'}
             record.update({'endpointHosts':sorted(set(re.findall(r'https://([A-Za-z0-9.-]+):\d+',result.stderr))), 'credentialRoleNames':re.findall(r'Found credentials from IAM Role: ([A-Za-z0-9_+=,.@-]+)',result.stderr), 'returncode': result.returncode, 'httpResponses': responses, 'error': error, 'response': {k: output[k] for k in ['VersionId', 'ChecksumSHA256', 'ContentLength', 'ETag'] if k in output}})
         except (subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as failure:
-            output = {}; error = {'Code': 'TRANSPORT_ERROR', 'Message': type(failure).__name__}
+            output = {}; error = {'Code': 'TRANSPORT_ERROR' if isinstance(failure, subprocess.TimeoutExpired) else 'CLI_ERROR', 'Message': type(failure).__name__}
             record.update({'returncode': 124, 'httpResponses': [], 'error': error, 'response': {}})
         record.update({'endedAt': now(), 'durationSeconds': time.monotonic() - clock})
         self.log(record)
@@ -114,7 +133,7 @@ def verify_object(cli, bucket, key, data, put=None, max_attempts=3, max_seconds=
                 head = cli.call('s3api', 'head-object', '--bucket', bucket, '--key', key, '--checksum-mode', 'ENABLED', timeout=remaining(), context={'verificationAttempt': attempt})
                 if head.get('ContentLength') != len(data) or head.get('ChecksumSHA256') != checksum:
                     raise RuntimeError('S3 HEAD size/SHA-256 divergence: ' + key)
-                if put and put.get('VersionId') and put['VersionId'] != head.get('VersionId'):
+                if put and (not put.get('VersionId') or put['VersionId'] != head.get('VersionId')):
                     raise RuntimeError('S3 object version diverged after PUT: ' + key)
                 get = cli.call('s3api', 'get-object', '--bucket', bucket, '--key', key, '--checksum-mode', 'ENABLED', str(target), timeout=remaining(), context={'verificationAttempt': attempt})
                 if get.get('ContentLength') != len(data) or get.get('ChecksumSHA256') != checksum or target.read_bytes() != data:
@@ -147,7 +166,9 @@ if __name__ == '__main__':
     # Used by the guest's aws wrapper; stderr contains only sanitized errors.
     try:
         cli = AuditedCli(os.environ['ELYUM_AWS_AUDIT_LOG'])
-        result = cli.call(*sys.argv[1:])
+        if sys.argv[1:2] == ['verified-upload']:
+            result = verified_upload(cli, *sys.argv[2:])
+        else: result = cli.call(*sys.argv[1:])
         print(json.dumps(result))
     except Exception as error:
         print(safe_error(str(error)), file=sys.stderr)

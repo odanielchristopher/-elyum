@@ -111,6 +111,56 @@ class Lifecycle(unittest.TestCase):
             control.run()
             self.assertTrue(control.state['temporaryResourcesRemoved'])
             self.assertIn('upload incomplete', control.state['publicationError'])
+    def test_final_state_explicitly_marks_missing_measurement_terminal(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.state['bucketCreated']=True;published={}
+            def put(name,data):published[name]=data;return {'key':name}
+            control.put_json=put;control.upload=lambda file,key:{'key':key}
+            control.run()
+            final=published['control/final-state.json']
+            self.assertIsNone(final['measurementTerminal'])
+            self.assertFalse(final['measurementTerminalProduced'])
+            self.assertEqual(final['measurementTerminalStatus']['status'],'NOT_PRODUCED')
+            self.assertNotIn('terminal.json',published)
+            self.assertTrue(final['temporaryResourcesRemoved'])
+    def test_unavailable_terminal_is_unverified_not_published(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.state['bucketCreated']=True;published={}
+            def put(name,data):published[name]=data;return {'key':name}
+            def download(*args,**kw):raise RuntimeError('Transport exhausted')
+            control.put_json=put;control.upload=lambda file,key:{'key':key};control.download=download
+            control.run();final=published['control/final-state.json']
+            self.assertIsNone(final['measurementTerminal']);self.assertIsNone(final['measurementTerminalProduced'])
+            self.assertEqual(final['measurementTerminalStatus']['status'],'UNVERIFIED')
+    def test_previously_successful_guest_cannot_hide_missing_final_terminal(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.state['bucketCreated']=True;published={};seen=[]
+            control.prepare_resources=lambda:None
+            control.launch=lambda kind:{'kind':kind,'id':'i-test','deadlineAt':'2026-01-01T00:00:00+00:00'}
+            control.wait=lambda entry:None
+            manifest=b'{}'
+            def download(key,local,optional=False):
+                if key.endswith('/terminal.json'):
+                    seen.append(key)
+                    if len(seen)>1:return None
+                    return {'delivery':'S3_VERIFIED','artifactRole':'FINAL_CAMPAIGN_PUBLICATION','state':'SUCCEEDED','manifestSha256':hashlib.sha256(manifest).hexdigest()}
+                if key.endswith('/manifest.json'):Path(local).write_bytes(manifest);return {}
+                return {'errors':[],'shutdown':'ACCEPTED_BY_OS','processesStopped':True}
+            def put(name,data):published[name]=data;return {'key':name}
+            control.download=download;control.put_json=put;control.upload=lambda file,key:{'key':key};control.run()
+            self.assertEqual(published['control/final-state.json']['state'],'FAILED')
+            self.assertFalse(published['control/final-state.json']['measurementTerminalProduced'])
+    def test_error_report_upload_failure_still_cleans_and_publishes_final_state(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.state['bucketCreated']=True;published={}
+            def put(name,data):published[name]=data;return {'key':name}
+            def upload(file,key):
+                if key.endswith('/summary.md'):raise RuntimeError('Error report transport exhausted')
+                return {'key':key}
+            control.put_json=put;control.upload=upload;control.run()
+            self.assertFalse(control.alive);self.assertTrue(control.state['temporaryResourcesRemoved'])
+            self.assertIn('Error report transport exhausted',control.state['publicationError'])
+            self.assertEqual(published['control/final-state.json']['state'],'FAILED')
     def test_access_denied_is_not_treated_as_absence(self):
         with tempfile.TemporaryDirectory() as root:
             control = FakeControl(root); control.denied = True

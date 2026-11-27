@@ -310,7 +310,6 @@ class Control:
             response = self.download(self.spec['prefix'] + '/terminal.json', terminal_file, optional=True)
             if response is None:
                 self.state['state'] = 'INCOMPLETE'; self.state['reason'] = 'Instance terminated without a verified terminal marker; recover raw checkpoints, do not resume this pilot.'
-                self.put_json('terminal.json', {'id': self.spec['id'], 'state': 'INCOMPLETE', 'reason': self.state['reason'], 'endedAt': now()})
                 partial = self.directory / 'summary-incomplete.md'
                 partial.write_text('# Elyum AWS pilot incomplete\n\n' + self.state['reason'] + '\n\nPlanned: ' + str(self.spec['plannedExecutions']) + '. Confirmed counts require recovery from the preserved phase checkpoints.\n')
                 self.upload(partial, self.spec['prefix'] + '/summary.md')
@@ -335,7 +334,6 @@ class Control:
               try:
                 self.put_json('control/failure.json', {'id': self.spec['id'], 'state': 'FAILED', 'reason': str(error), 'at': now()})
                 if self.aws('s3api', 'head-object', '--bucket', self.spec['bucket'], '--key', self.spec['prefix'] + '/terminal.json', optional=True) is None:
-                    self.put_json('terminal.json', {'id': self.spec['id'], 'state': 'FAILED', 'reason': str(error), 'endedAt': now()})
                     failed_report = self.directory / 'summary-failed.md'
                     failed_report.write_text('# AWS pilot failed\n\n' + str(error) + '\n\nNo automatic restart. Inspect control/ and checkpoints.\n')
                     self.upload(failed_report, self.spec['prefix'] + '/summary.md')
@@ -350,13 +348,24 @@ class Control:
                 self.state['reason'] = (self.state.get('reason') or '') + '; cleanup verification failed'
             if self.state.get('bucketCreated'):
                 try:
+                    measurement = {'produced': None, 'status': 'UNVERIFIED', 'key': None}
+                    try:
+                        remote = self.download(self.spec['prefix'] + '/terminal.json', self.directory / 'final-terminal-observation.json', optional=True)
+                        if remote is None: measurement = {'produced': False, 'status': 'NOT_PRODUCED', 'key': None}
+                        elif remote.get('delivery') == 'S3_VERIFIED' and remote.get('artifactRole') == 'FINAL_CAMPAIGN_PUBLICATION':
+                            measurement = {'produced': True, 'status': 'PUBLISHED', 'key': self.spec['prefix'] + '/terminal.json', 'sha256': hashlib.sha256((self.directory / 'final-terminal-observation.json').read_bytes()).hexdigest()}
+                        else: measurement['status'] = 'INVALID_TERMINAL'
+                    except Exception as terminal_error: measurement['error'] = str(terminal_error)
+                    if measurement['status'] != 'PUBLISHED' and self.state['state'] == 'SUCCEEDED':
+                        self.state['state'] = 'FAILED';self.state['reason'] = 'Final measurement terminal could not be verified'
+                    self.state['measurementTerminalStatus'] = measurement
                     receipts = []
                     receipts.append(self.put_json('control/resources-final.json', self.state))
                     receipts.append(self.upload(self.directory / 'operations.jsonl', self.spec['prefix'] + '/control/operations.jsonl'))
                     report = self.directory / 'control-final-summary.md'
-                    report.write_text('# AWS pilot final operational state\n\nState: ' + self.state['state'] + '\n\nReason: ' + str(self.state.get('reason')) + '\n\nTemporary resources removed: ' + str(self.state.get('temporaryResourcesRemoved')) + '\n\nMeasured data: ../summary.md; publication: ../terminal.json; cleanup: resources-final.json.\n')
+                    report.write_text('# AWS pilot final operational state\n\nState: ' + self.state['state'] + '\n\nReason: ' + str(self.state.get('reason')) + '\n\nTemporary resources removed: ' + str(self.state.get('temporaryResourcesRemoved')) + '\n\nMeasurement terminal status: ' + json.dumps(measurement) + '\n\nCleanup: resources-final.json.\n')
                     receipts.append(self.upload(report, self.spec['prefix'] + '/control/final-summary.md'))
-                    self.put_json('control/final-state.json', {'id': self.spec['id'], 'state': self.state['state'], 'reason': self.state.get('reason'), 'endedAt': now(), 'artifactRole': 'FINAL_OPERATIONAL_STATE', 'measurementTerminal': self.spec['prefix'] + '/terminal.json', 'temporaryResourcesRemoved': self.state.get('temporaryResourcesRemoved'), 'delivery': 'S3_VERIFIED', 'files': receipts})
+                    self.put_json('control/final-state.json', {'id': self.spec['id'], 'state': self.state['state'], 'reason': self.state.get('reason'), 'endedAt': now(), 'artifactRole': 'FINAL_OPERATIONAL_STATE', 'measurementTerminal': measurement['key'], 'measurementTerminalProduced': measurement['produced'], 'measurementTerminalStatus': measurement, 'temporaryResourcesRemoved': self.state.get('temporaryResourcesRemoved'), 'delivery': 'S3_VERIFIED', 'files': receipts})
                 except Exception as error:
                     self.state['state'] = 'FAILED'; self.state['publicationError'] = str(error); self.record()
             print(json.dumps(self.state), flush=True)

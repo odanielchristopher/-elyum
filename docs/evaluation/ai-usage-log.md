@@ -376,3 +376,25 @@
   snapshot ou inventar terminal de guest. Relato em
   [relatório UserData](./reports/e3-aws-pilot-userdata-campaign-2026-11-27.md).
   Nenhum perf:collect, mudança M1–M3, escolha de cargas ou aprovação do protocolo.
+
+## 27 de novembro de 2026 — Recuperação limitada de transporte S3
+
+- Assistência de IA na investigação de e3p-20261127t135800z: PUT200 e recuperação
+  GET200 na mesma versão/1.681bytes; HEAD falhou sem HTTP/request ID. Causa
+  subjacente permanece indeterminada. Nenhum objeto/campanha anterior alterado.
+- Política compartilhada controlador/wrapper guest: PUT/HEAD/GET até três
+  tentativas/40s por chamada, reduzidos pelo chamador, subprocessos até15s,
+  backoff1/2s e auditoria de cada resultado sem credenciais. Snapshot dos bytes,
+  versão/tamanho/SHA-256 e HEAD/GET obrigatórios. Autorização/divergência falham;
+  não se repete benchmark por causa de upload. Bootstrap usa entrega verificada.
+- Final-state distingue PUBLISHED, NOT_PRODUCED e UNVERIFIED, sem link ausente.
+  O controlador não fabrica terminal de medição e limpa mesmo se o relatório de
+  erro não puder ser enviado. Nenhuma alteração nas aplicações/M1–M3.
+- Gates:18 casos Python de publicação,16 de ciclo de vida,401 Vitest,20 Node,
+  sete casos nativos de lançamento, tipos/TS6, lint/formatação e sintaxe passaram.
+- Ensaio real s3retry-20261127t142700z SUCCEEDED às14:26:03 UTC: uma falha
+  simulada antes de PUT, HEAD e GET, seguida de requisições reais e integridade;
+  três objetos verificados, bucket/versões removidos. Sem EC2 nessa fase.
+- Tarifas/identidade/AMI revalidados às14:35:25 UTC, mesmos preços. Plano novo
+  registra matriz44, warmup30/medição60s, versões fixadas e limite externo3h;
+  SHA/bundle ficam no spec antes da VM. Protocolo continua rascunho, sem perf:collect.

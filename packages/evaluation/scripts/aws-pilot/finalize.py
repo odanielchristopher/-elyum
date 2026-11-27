@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import tarfile
+import tempfile
 
 
 def stamp():
@@ -15,7 +16,7 @@ def stamp():
 
 
 def execute(args):
-    result = subprocess.run(args, capture_output=True, text=True, timeout=20)
+    result = subprocess.run(args, capture_output=True, text=True, timeout=55)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or str(args) + ' failed')
     return result.stdout
@@ -25,16 +26,18 @@ def publish(file, bucket, key, run=execute):
     data = file.read_bytes()
     checksum = base64.b64encode(hashlib.sha256(data).digest()).decode()
     common = ['aws', '--region', 'us-east-1', '--cli-connect-timeout', '5', '--cli-read-timeout', '10', '--output', 'json']
-    response = json.loads(run(common + ['s3api', 'put-object', '--bucket', bucket, '--key', key, '--body', str(file), '--checksum-algorithm', 'SHA256', '--checksum-sha256', checksum, '--server-side-encryption', 'AES256']))
-    head = json.loads(run(common + ['s3api', 'head-object', '--bucket', bucket, '--key', key, '--checksum-mode', 'ENABLED']))
-    downloaded = file.with_name(file.name + '.download')
-    try:
-        run(common + ['s3api', 'get-object', '--bucket', bucket, '--key', key, str(downloaded)])
-        if head.get('ChecksumSHA256') != checksum or response.get('ChecksumSHA256') != checksum or head.get('ContentLength') != len(data) or downloaded.read_bytes() != data:
+    # The guest aws wrapper supplies the shared bounded transport policy.
+    with tempfile.TemporaryDirectory(prefix='elyum-finalize-publication-') as temporary:
+        snapshot = Path(temporary) / 'body';snapshot.write_bytes(data)
+        response = json.loads(run(common + ['s3api', 'put-object', '--bucket', bucket, '--key', key, '--body', str(snapshot), '--checksum-algorithm', 'SHA256', '--checksum-sha256', checksum, '--server-side-encryption', 'AES256']))
+        head = json.loads(run(common + ['s3api', 'head-object', '--bucket', bucket, '--key', key, '--checksum-mode', 'ENABLED']))
+        downloaded = Path(temporary) / 'download'
+        get = json.loads(run(common + ['s3api', 'get-object', '--bucket', bucket, '--key', key, '--checksum-mode', 'ENABLED', str(downloaded)]))
+        version = response.get('VersionId')
+        if not version or version != head.get('VersionId') or version != get.get('VersionId') or any(row.get('ChecksumSHA256') != checksum for row in [response, head, get]) or any(row.get('ContentLength') != len(data) for row in [head, get]) or downloaded.read_bytes() != data:
             raise RuntimeError('Finalization upload verification failed: ' + key)
-    finally:
-        downloaded.unlink(missing_ok=True)
-    return {'key': key, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'versionId': response.get('VersionId'), 'downloadVerifiedAt': stamp()}
+    return {'key': key, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'versionId': version, 'downloadVerifiedAt': stamp()}
+
 
 
 def finalize(root, bucket, prefix, pilot_id, code, stage, run=execute, shutdown='/sbin/shutdown', systemctl='/usr/bin/systemctl', log='/var/log/elyum-pilot.log'):
