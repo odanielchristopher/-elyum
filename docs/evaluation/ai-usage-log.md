@@ -352,3 +352,27 @@
 - Gate S3 isolado s3check-20261127t140000z SUCCEEDED às13:55:21 UTC: nove
   PUT/HEAD/GET 200, três objetos íntegros na primeira leitura, bucket removido.
   Preços/AMI/identidade revalidados às13:53:51 UTC, mesmas tarifas previstas.
+
+## 27 de novembro de 2026 — Nova campanha após contrato UserData
+
+- Campanha e3p-20261127t135800z, SHA43d7a92, FAILED:0 válidas,0 inválidas,
+  44 não executadas. Templates e JSONs exatos passaram no CLI2.42.4: principal
+  13.907 bytes após uma decodificação/hash igual; canário186 bytes. A API EC2
+  confirmou os mesmos bytes/hash do UserData do canário já lançado.
+- Scheduler terminou o canário às14:02:07 UTC, confirmado por CloudTrail/papel
+  exclusivo. Antes de RunInstances principal, HEAD da prova de lançamento falhou
+  por transporte, sem resposta HTTP. Primeira publicação de falha também falhou.
+  O controlador publicou/verificou control/final-state.json FAILED e limpou os
+  temporários automaticamente. Nenhuma VM principal ou medição foi iniciada.
+- Um HEAD404 em inputs/matrix.json foi preservado e resolvido pela leitura
+  limitada seguinte com integridade. Não se atribui causa não comprovada ao404
+  nem ao transporte; não houve correção/retomada depois da falha.
+- Recuperação verificada dos24 objetos originais; suplemento separado em review/
+  registra matriz44 NOT_RUN, brutos de infraestrutura, inventário/recibos/custo,
+  Scheduler e limpeza repetida/independente. Nenhum artefato anterior foi alterado.
+- Trace temporal e término normal do guest principal continuam sem validação
+  completa na EC2. Terminal raiz ausente após falha da primeira publicação;
+  estado operacional autoritativo é control/final-state.json, sem reescrever
+  snapshot ou inventar terminal de guest. Relato em
+  [relatório UserData](./reports/e3-aws-pilot-userdata-campaign-2026-11-27.md).
+  Nenhum perf:collect, mudança M1–M3, escolha de cargas ou aprovação do protocolo.
