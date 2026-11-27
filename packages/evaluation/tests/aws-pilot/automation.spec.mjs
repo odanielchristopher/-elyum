@@ -256,3 +256,15 @@ describe('Audited S3 preflight boundary', () => {
     expect(result.stderr).toContain('OK');
   }, 15000);
 });
+
+describe('Native EC2 launch serialization', () => {
+  it('should validate the actual pinned CLI wire contract, limits and double encoding before launch', async () => {
+    const { execFile } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const result = await promisify(execFile)('python3', [
+      new URL('./launch-contract-cases.py', import.meta.url).pathname,
+    ]);
+    expect(result.stderr).toContain('Ran 7 tests');
+    expect(result.stderr).toContain('OK');
+  }, 30000);
+});

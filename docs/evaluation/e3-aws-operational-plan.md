@@ -204,3 +204,18 @@ leitura/40 s, sem repetir PUT, com cada resposta preservada. Ausência persisten
 transporte ou conteúdo divergente falham. O histórico das duas campanhas FAILED
 não é reescrito. Diagnóstico e resultado real no
 [relatório S3](./reports/e3-s3-preflight-investigation-2026-11-27.md).
+
+## Ajuste de lançamento — 27/11/2026, após e3p-20261127t124500z
+
+A campanha FAILED é preservada. O [novo plano de piloto](./e3-aws-pilot-userdata-plan-2026-11-27.md)
+exige o contrato nativo do CLI 2.42.4: UserData em texto no JSON, uma codificação
+pelo handler do CLI e conferência dos bytes após uma decodificação da requisição
+serializada. Teste local sem assinatura/endpoint loopback antes de criar recursos,
+repetido com JSON exato antes de cada RunInstances; tamanhos/hashes e prova são
+preservados. Não usar apenas o tamanho do script original como gate.
+
+Teste real do ciclo de serviço transitório também demonstrou stop=5/not loaded
+após sucesso, com show=0/MainPID=0/inactive. O finalizador verifica esse estado antes
+de parar e reconfere grupos ativos após stop. Falhas reais não são ignoradas.
+Gates, preflight S3 e nova proveniência antecedem outra VM. Scheduler e demais
+limites permanecem; este registro não aprova o protocolo nem autoriza coleta oficial.

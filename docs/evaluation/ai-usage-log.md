@@ -327,3 +327,28 @@
 - Evidências no [relatório desta campanha](./reports/e3-aws-pilot-s3-campaign-2026-11-27.md)
   e no prefixo review/ de seu bucket privado. Nenhum perf:collect, aprovação do
   protocolo, escolha de cargas finais ou mudança medida M1–M3.
+
+## 27 de novembro de 2026 — Correção do contrato nativo de UserData
+
+- Assistência de IA no controlador E3: texto em UserData, builder/argumentos
+  compartilhados, captura local do formulário nativo do AWS CLI 2.42.4 sem assinatura
+  e sem endpoint AWS; uma decodificação deve recuperar bytes/hash esperados dentro
+  do limite de 16.384 bytes. Gate antes dos recursos e repetido no JSON real antes
+  de RunInstances, com provas preservadas e sem credenciais/debug bruto.
+- Sete testes nativos incluem limite/oversize, dupla codificação pequena e histórica,
+  ambos os scripts e bloqueio de lançamento. Gates locais: 401 Vitest, 20 Node,
+  12 casos de ciclo de vida e oito de S3, tipos/TS6, lint/formatação e sintaxe.
+- Teste real local de serviço transitório concluiu com stop=5/not loaded, embora
+  show confirmasse MainPID=0/inactive. Finalizador passa a verificar esse estado
+  antes de decidir parar; grupos ativos seguem sujeitos a stop e reconferência.
+  Ajuste registrado antes de qualquer nova VM ou medição, sem mudar M1–M3.
+- Revalidação inicial de preços/STS e ensaio S3 falharam por transporte sem resposta
+  HTTP; registros preservados, sem VM criada. Consulta posterior de preços/AMI/
+  identidade passou. Novo gate S3 integral é obrigatório antes da campanha.
+- Campanhas anteriores permanecem FAILED/intactas. O novo plano registra matriz44,
+  30/60 s, versões, limites e custo; SHA é fixado no spec após commit, antes da VM.
+  Protocolo continua rascunho, sem escolha de concorrências ou perf:collect.
+
+- Gate S3 isolado s3check-20261127t140000z SUCCEEDED às13:55:21 UTC: nove
+  PUT/HEAD/GET 200, três objetos íntegros na primeira leitura, bucket removido.
+  Preços/AMI/identidade revalidados às13:53:51 UTC, mesmas tarifas previstas.

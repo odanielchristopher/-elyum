@@ -51,9 +51,15 @@ def finalize(root, bucket, prefix, pilot_id, code, stage, run=execute, shutdown=
         return receipt
     try:
         # KillMode=control-group stops descendants too, including an interrupted oha.
-        run([systemctl, 'stop', 'elyum-benchmark.service'])
-        state = run([systemctl, 'show', 'elyum-benchmark.service', '--property=MainPID', '--property=ActiveState', '--property=SubState'])
-        if 'MainPID=0' not in state or 'ActiveState=active' in state:
+        show = [systemctl, 'show', 'elyum-benchmark.service', '--property=MainPID', '--property=ActiveState', '--property=SubState']
+        state = run(show)
+        # A successful transient unit may already be unloaded. Do not turn its
+        # verified inactive/PID-zero state into a stop('not loaded') failure.
+        if 'MainPID=0' not in state or 'ActiveState=inactive' not in state:
+            run([systemctl, 'stop', 'elyum-benchmark.service'])
+            state = run(show)
+        record['serviceFinalState'] = state
+        if 'MainPID=0' not in state or not any(value in state.splitlines() for value in ['ActiveState=inactive', 'ActiveState=failed']):
             raise RuntimeError('Benchmark process group is still active: ' + state)
         record['processesStopped'] = True
         if Path(log).exists(): upload(Path(log), 'control/bootstrap.log')

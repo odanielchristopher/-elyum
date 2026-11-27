@@ -13,9 +13,9 @@ import tempfile
 import sys
 import signal
 import time
-import io
 
 from aws_trace import AuditedCli, verified_upload
+from launch_contract import build_launch_request, launch_arguments, render_script, validate_serialization
 
 REGION = 'us-east-1'
 ROOT = Path(__file__).resolve().parents[4]
@@ -106,6 +106,7 @@ class Control:
         for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl']:
             self.upload(self.directory / filename, spec['prefix'] + '/inputs/' + filename)
         self.upload(Path(spec['bundle']), spec['prefix'] + '/inputs/source.tar.gz')
+        for file in sorted((self.directory / 'launch-preflight').iterdir()): self.upload(file, spec['prefix'] + '/inputs/launch-preflight/' + file.name)
         sg = self.aws('ec2', 'create-security-group', '--group-name', spec['id'], '--description', 'Elyum pilot loopback only; no ingress', '--vpc-id', spec['vpc'], '--tag-specifications', json.dumps([{'ResourceType': 'security-group', 'Tags': [{'Key': 'ElyumPilotId', 'Value': spec['id']}]}]))['GroupId']
         self.state['securityGroup'] = sg
         self.record()
@@ -133,21 +134,32 @@ class Control:
         self.aws('iam', 'wait', 'instance-profile-exists', '--instance-profile-name', self.state['profile'])
         time.sleep(10)
 
+    def verify_launch_templates(self):
+        self.scripts = {}
+        proofs = {}
+        for kind in ['canary', 'benchmark']:
+            script = render_script(self.spec, kind)
+            self.scripts[kind] = script
+            directory = self.directory / 'launch-preflight';directory.mkdir(exist_ok=True)
+            request_file = directory / (kind + '-request.json')
+            save(request_file, build_launch_request(self.spec, kind, script, 'sg-00000000000000000', self.state['profile']))
+            (directory / (kind + '-userdata.sh')).write_text(script)
+            proofs[kind] = validate_serialization(request_file, script, directory / (kind + '-proof.json'), self.spec.get('controllerProfile', 'default'))
+        self.state['launchPreflight'] = proofs;self.record()
+
     def launch(self, kind):
         spec = self.spec
-        if kind == 'canary':
-            script = '#!/bin/bash\nset -eu\nsystemd-run --unit=elyum-canary-local-limit --on-active=15m /sbin/shutdown -h now\necho "EL YUM DEADLINE CANARY: no application load"\nnohup sleep 900 >/dev/null 2>&1 &\n'
-        else:
-            support = io.BytesIO()
-            with tarfile.open(fileobj=support, mode='w:gz') as archive:
-                for name in ['finalize.py', 'aws_trace.py']:
-                    data = (HERE / name).read_bytes(); entry = tarfile.TarInfo(name); entry.size = len(data); entry.mode = 0o600; archive.addfile(entry, io.BytesIO(data))
-            script = (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__SUPPORT_BASE64__', base64.b64encode(support.getvalue()).decode())
-        if len(script.encode()) > 16384: raise RuntimeError('EC2 user-data exceeds 16 KiB before launch')
-        data = base64.b64encode(script.encode()).decode()
-        request = {'ImageId': spec['ami'], 'InstanceType': 'c6i.xlarge', 'MinCount': 1, 'MaxCount': 1, 'ClientToken': spec['id'] + '-' + kind, 'NetworkInterfaces': [{'DeviceIndex': 0, 'SubnetId': spec['subnet'], 'AssociatePublicIpAddress': True, 'Groups': [self.state['securityGroup']]}], 'BlockDeviceMappings': [{'DeviceName': '/dev/sda1', 'Ebs': {'VolumeSize': 20, 'VolumeType': 'gp3', 'Iops': 3000, 'Throughput': 125, 'Encrypted': True, 'DeleteOnTermination': True}}], 'MetadataOptions': {'HttpEndpoint': 'enabled', 'HttpTokens': 'required', 'HttpPutResponseHopLimit': 1}, 'InstanceInitiatedShutdownBehavior': 'terminate', 'DisableApiTermination': False, 'Monitoring': {'Enabled': False}, 'UserData': data, 'TagSpecifications': [{'ResourceType': resource, 'Tags': [{'Key': 'ElyumPilotId', 'Value': spec['id']}, {'Key': 'Name', 'Value': spec['id'] + '-' + kind}, {'Key': 'Report', 'Value': f's3://{spec["bucket"]}/{spec["prefix"]}/summary.md'}]} for resource in ['instance', 'volume']]}
-        if kind == 'benchmark': request['IamInstanceProfile'] = {'Name': self.state['profile']}
-        launched = self.aws('ec2', 'run-instances', '--cli-input-json', self.document(kind + '-launch-request.json', request))['Instances'][0]
+        script = self.scripts[kind]
+        request = build_launch_request(spec, kind, script, self.state['securityGroup'], self.state['profile'])
+        request_file = self.directory / (kind + '-launch-request.json');save(request_file, request)
+        script_file = self.directory / (kind + '-userdata.sh');script_file.write_text(script)
+        proof_file = self.directory / (kind + '-launch-proof.json')
+        proof = validate_serialization(request_file, script, proof_file, spec.get('controllerProfile', 'default'))
+        self.upload(proof_file, spec['prefix'] + '/control/' + kind + '-launch-proof.json')
+        self.upload(request_file, spec['prefix'] + '/control/' + kind + '-launch-request.json')
+        self.upload(script_file, spec['prefix'] + '/control/' + kind + '-userdata.sh')
+        if hashlib.sha256(request_file.read_bytes()).hexdigest() != proof['requestSha256']: raise RuntimeError('Verified launch JSON changed before RunInstances')
+        launched = self.aws(*launch_arguments(request_file))['Instances'][0]
         entry = {'kind': kind, 'id': launched['InstanceId'], 'launchTime': launched['LaunchTime'], 'volumes': [item['Ebs']['VolumeId'] for item in launched.get('BlockDeviceMappings', [])]}
         self.state['instances'].append(entry)
         self.record()
@@ -286,6 +298,7 @@ class Control:
         if self.state['state'] != 'PREPARED': raise RuntimeError('Campaign cannot be resumed or restarted; inspect or clean it instead')
         self.state['state'] = 'INCOMPLETE'; self.state['startedAt'] = now(); self.record()
         try:
+            self.verify_launch_templates()
             self.prepare_resources()
             canary = self.launch('canary')
             self.wait(canary)

@@ -59,6 +59,12 @@ class AwsError(RuntimeError):
         super().__init__('AWS (' + self.code + '): ' + error['Message'])
 
 
+def cli_command(args, profile=None, region='us-east-1'):
+    command = [os.environ.get('ELYUM_AWS_BINARY', 'aws'), '--debug', '--region', region, '--no-cli-pager', '--cli-connect-timeout', '3', '--cli-read-timeout', '10', '--output', 'json']
+    if profile: command.extend(['--profile', profile])
+    return command + list(args)
+
+
 class AuditedCli:
     def __init__(self, logfile, profile=None, region='us-east-1', run=subprocess.run):
         self.logfile = Path(logfile)
@@ -73,9 +79,7 @@ class AuditedCli:
         self.logfile.chmod(0o600)
 
     def call(self, *args, optional=False, timeout=30, context=None):
-        command = [os.environ.get('ELYUM_AWS_BINARY', 'aws'), '--debug', '--region', self.region, '--no-cli-pager', '--cli-connect-timeout', '3', '--cli-read-timeout', '10', '--output', 'json']
-        if self.profile: command.extend(['--profile', self.profile])
-        command.extend(args)
+        command = cli_command(args, self.profile, self.region)
         started = now(); clock = time.monotonic()
         record = {'startedAt': started, 'command': command, 'region': self.region, 'profile': self.profile or os.environ.get('AWS_PROFILE', 'ambient-default'), 'identity': self.identity, 'context': context}
         try:

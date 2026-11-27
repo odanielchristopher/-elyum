@@ -42,6 +42,7 @@ class FakeControl(ctl.Control):
         if operation == 'describe-security-groups': return None if optional else {'SecurityGroups': []}
         if optional: return None
         return {}
+    def verify_launch_templates(self): pass
     def prepare_resources(self):
         self.alive = True
         raise RuntimeError('Lost provisioning response after instance creation')
@@ -128,7 +129,7 @@ def prepare(self):
 def aws(self,*args,**kw):
  if kw.get('optional'):return None
  return {'Reservations':[],'Volumes':[],'SecurityGroups':[]}
-m.Control.prepare_resources=prepare;m.Control.aws=aws
+m.Control.verify_launch_templates=lambda self:None;m.Control.prepare_resources=prepare;m.Control.aws=aws
 sys.argv=['pilotctl','run','--directory',sys.argv[2]];sys.exit(m.main())
 """
             process = subprocess.Popen([sys.executable, '-c', code, str(HERE / 'pilotctl.py'), root], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -163,6 +164,24 @@ class FakeGuest:
         return json.dumps({'ChecksumSHA256': 'wrong' if self.corrupt else base64.b64encode(hashlib.sha256(data).digest()).decode(), 'ContentLength': len(data), 'VersionId': 'fake'})
 
 class Finalizer(unittest.TestCase):
+    def test_unloaded_transient_unit_does_not_require_stop(self):
+        with tempfile.TemporaryDirectory() as root:
+            fake = FakeGuest()
+            finish.finalize(root, 'fake', 'pilot/test', 'e3p-test', 1, 'pilot', run=fake, log='/missing')
+            self.assertFalse(any('stop' in c for c in fake.calls))
+            self.assertTrue(any('show' in c for c in fake.calls))
+    def test_active_process_group_is_stopped_and_rechecked(self):
+        with tempfile.TemporaryDirectory() as root:
+            fake = FakeGuest(); seen = []
+            def run(args):
+                if 'show' in args:
+                    seen.append(args)
+                    if len(seen) == 1: return 'MainPID=123\nActiveState=active\nSubState=running'
+                return fake(args)
+            result = finish.finalize(root, 'fake', 'pilot/test', 'e3p-test', 1, 'pilot', run=run, log='/missing')
+            self.assertEqual(len(seen), 2)
+            self.assertTrue(result['processesStopped'])
+            self.assertTrue(any('stop' in c for c in fake.calls))
     def test_guest_failure_preserves_partial_data_and_still_requests_absolute_shutdown(self):
         with tempfile.TemporaryDirectory() as root:
             fake = FakeGuest()
