@@ -304,3 +304,26 @@
   [diagnóstico S3](./reports/e3-s3-preflight-investigation-2026-11-27.md) e
   [plano prospectivo](./e3-aws-pilot-s3-plan-2026-11-27.md). Protocolo continua
   rascunho e perf:collect não foi executado.
+
+## 27 de novembro de 2026 — Campanha após gate S3 encerrada no lançamento
+
+- Campanha `e3p-20261127t124500z`, SHA `1bd82f5`, estado FAILED,0 válidas,
+  0 inválidas,44 não executadas. Gate S3 isolado e entradas normais passaram;
+  nenhuma medição anterior foi incorporada e ambas as campanhas anteriores
+  permaneceram intactas.
+- Scheduler encerrou o canário; CloudTrail registra TerminateInstances às12:50:45
+  pelo papel exclusivo do agendamento. Volume e temporários removidos pela
+  limpeza automática, repetida e conferida por consultas independentes.
+- Nova falha: API400 InvalidParameterValue por UserData. Reprodução offline,
+  endpoint localhost, sem assinatura e com dry-run, confirmou que o CLI codifica
+  novamente a string já em base64: script13.695 bytes, payload decodificado pelo
+  serviço18.260 bytes, acima de16KiB. A checagem local não cobriu esse contrato.
+  Não houve chamada AWS nessa reprodução, correção de código, relançamento ou
+  outra campanha depois da falha.
+- Assistência de IA: recuperação/verificação dos16 objetos originais, diagnóstico
+  local, preservação de metadata segura, relatório parcial, inventários/recibos,
+  custo estimado e estado final. O preflight S3 foi validado, mas o piloto de carga,
+  o trace temporal e o término normal do guest continuam pendentes na EC2.
+- Evidências no [relatório desta campanha](./reports/e3-aws-pilot-s3-campaign-2026-11-27.md)
+  e no prefixo review/ de seu bucket privado. Nenhum perf:collect, aprovação do
+  protocolo, escolha de cargas finais ou mudança medida M1–M3.
