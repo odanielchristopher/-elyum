@@ -1,0 +1,87 @@
+{
+  "region": "us-east-1",
+  "instanceType": "c6i.xlarge",
+  "ami": "ami-0a951420c495183dc",
+  "vpc": "vpc-0a360633a7725b5b3",
+  "subnet": "subnet-09b2c03af6ea43be2",
+  "maxVmSeconds": 10800,
+  "canaryDeadlineSeconds": 240,
+  "plannedExecutions": 44,
+  "phases": [
+    {
+      "name": "main",
+      "config": {
+        "seed": 20261127,
+        "repetitions": 1,
+        "warmupSeconds": 30,
+        "measureSeconds": 60,
+        "timeoutSeconds": 2,
+        "maxDurationSeconds": 4500,
+        "concurrency": {
+          "B1": [1, 4, 16, 64],
+          "B2": [1, 4, 16, 64],
+          "B3": [1]
+        },
+        "generatorCpuCapacity": 1,
+        "maxGeneratorCpuPercent": 95,
+        "containment": {
+          "maxStealPercent": 2,
+          "maxCpuPressurePercent": null
+        },
+        "affinity": {
+          "server": null,
+          "generator": null
+        },
+        "tools": {
+          "oha": "oha",
+          "pidstat": "pidstat"
+        },
+        "versions": {
+          "node": "24.15.0",
+          "oha": "oha 1.17.0",
+          "pidstat": "sysstat version 12.6.1",
+          "utilLinux": "lscpu from util-linux 2.39.3"
+        },
+        "checkpointTimeoutSeconds": 180,
+        "pilotBalancedOrder": true
+      }
+    },
+    {
+      "name": "generator-sensitivity",
+      "config": {
+        "seed": 20261128,
+        "repetitions": 1,
+        "warmupSeconds": 30,
+        "measureSeconds": 60,
+        "timeoutSeconds": 2,
+        "maxDurationSeconds": 1500,
+        "concurrency": {
+          "B1": [64],
+          "B2": [64]
+        },
+        "generatorCpuCapacity": 1,
+        "maxGeneratorCpuPercent": 95,
+        "containment": {
+          "maxStealPercent": 2,
+          "maxCpuPressurePercent": null
+        },
+        "affinity": {
+          "server": null,
+          "generator": null
+        },
+        "tools": {
+          "oha": "oha",
+          "pidstat": "pidstat"
+        },
+        "versions": {
+          "node": "24.15.0",
+          "oha": "oha 1.17.0",
+          "pidstat": "sysstat version 12.6.1",
+          "utilLinux": "lscpu from util-linux 2.39.3"
+        },
+        "checkpointTimeoutSeconds": 180,
+        "pilotBalancedOrder": true
+      }
+    }
+  ]
+}

@@ -2,15 +2,26 @@
 
 ## Status
 
-- **Versão:** 2.0
-- **Data:** 25 de outubro de 2026
+- **Versão:** 2.1 (proposta para revisão)
+- **Data:** 27 de novembro de 2026
 - **Estado:** rascunho consolidado para revisão final do autor; revisão do orientador pendente
 - **Escopo:** baseline funcional, M1–M3, P1 e B1–B3
 - **Substitui:** decisões funcionais ainda abertas em `evaluation-scenarios-v1.md`
 - **Não substitui:** o registro histórico do protocolo 0.1
 
-Este documento congela o comportamento que deve orientar a construção dos quatro
-tratamentos. Ele não contém soluções para os patches medidos. Mudanças posteriores
+### Histórico da revisão proposta 2.1
+
+Em 27 de novembro de 2026, P1 foi corrigido de fatia vertical para aplicação de
+referência completa, em alinhamento com o rascunho do protocolo 0.3. A revisão
+2.0, de 25 de outubro de 2026, descrevia cinco rotas e dependência transitiva;
+essa descrição fica registrada como escopo anterior. Impacto: alinhar e validar
+scripts e manifestos para todas as rotas e arquivos de produção antes de medir
+P1. A classificação de B3 como HTTP 400 esperado foi explicitada, sem mudança de
+payload, status ou corpo. Nenhuma dessas correções congela o contrato ou autoriza
+coleta oficial.
+
+Este rascunho define o comportamento dos quatro tratamentos a revisar antes do
+congelamento. Ele não contém soluções para os patches medidos. Mudanças posteriores
 devem receber nova versão, justificativa, data e avaliação do impacto.
 
 ## 1. Tratamentos
@@ -227,6 +238,13 @@ Não há `id`, `createdAt`, `status` ou persistência.
 
 ### 5.5 B3
 
+HTTP 400 com o corpo abaixo é a resposta esperada de B3 e integra throughput e
+latência. Corpo e headers normativos são verificados antes e depois da carga por
+requisições de controle. Durante a medição, o JSON agregado do `oha` só permite
+classificar status HTTP e falhas de transporte, sem verificar corpo/headers de
+cada resposta. Divergências nos controles, status inesperados e falhas de
+transporte invalidam a execução; o HTTP 400 contratual não integra essas falhas.
+
 Payload oficial:
 
 ```json
@@ -343,27 +361,33 @@ tratamento adiciona teste de integração próprio demonstrando acesso ao mesmo 
 durante a execução de um caso de uso. A implementação interna pode variar; a
 propriedade observada deve ser equivalente.
 
-## 9. P1 — Portabilidade da fatia vertical
+## 9. P1 — Portabilidade da aplicação de referência
 
 Pares:
 
 - EF → EE;
 - FN → EN.
 
-Fatia medida:
+Aplicação de referência medida (baseline completo):
 
 ```text
 GET  /health
+POST /products
+GET  /products
 POST /orders/preview
 POST /orders
 GET  /orders
 GET  /orders/:id
+PATCH /orders/:id/status
 ```
 
-Todas as aplicações continuam implementando o baseline completo. Para P1,
-entram os arquivos e componentes da dependência transitiva real da fatia,
-inclusive arquivos compartilhados com rotas fora dela. O manifesto registra
-mapeamento semântico, origem, hash, componente e regra de inclusão.
+Para P1, entram todos os arquivos de produção da raiz de cada tratamento,
+incluindo domínio, aplicação, infraestrutura, apresentação, integração HTTP,
+composição e inicialização (`index.ts` e `main.ts`). Não se limita o inventário
+à dependência transitiva de rotas selecionadas. Suíte externa, fixtures, scripts,
+build gerado e documentação ficam fora das métricas de produção. O manifesto
+registra mapeamento semântico, origem, hash, componente e regra de inclusão e
+deve ser alinhado e validado para esse escopo antes dos resultados.
 
 Métricas:
 
@@ -377,7 +401,8 @@ Métricas:
 
 P1 é uma comparação estrutural de artefatos construídos com assistência de IA,
 não uma medida de tempo ou produtividade humana. A conclusão limita-se à
-portabilidade da fatia vertical selecionada.
+portabilidade da aplicação de referência avaliada, sem generalização automática
+para outras aplicações.
 
 ## 10. Regras de prontidão
 

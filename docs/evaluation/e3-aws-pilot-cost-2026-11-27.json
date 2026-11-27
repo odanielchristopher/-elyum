@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-27T06:05:46.552259+00:00",
+  "expectedVmHours": "1.683333333333333333333333333",
+  "maxPlannedVmHoursIncludingCanary": "3.25",
+  "expected": {
+    "items": {
+      "ec2": "0.2861666666666666666666666666",
+      "ebs": "0.003689497716894977168949771689",
+      "ipv4": "0.008416666666666666666666666665",
+      "s3OneMonth2Gb": "0.0460000000",
+      "s3Put10000": "0.0500000000",
+      "s3GetHead20000": "0.0080000000",
+      "schedulerTwoInvocations": "0.000002"
+    },
+    "total": "0.4022748310502283105022831050"
+  },
+  "maximumPlanned": {
+    "items": {
+      "ec2": "0.552500000000",
+      "ebs": "0.007123287671232876712328767123",
+      "ipv4": "0.01625",
+      "s3OneMonth2Gb": "0.0460000000",
+      "s3Put10000": "0.0500000000",
+      "s3GetHead20000": "0.0080000000",
+      "schedulerTwoInvocations": "0.000002"
+    },
+    "total": "0.6798752876712328767123287671"
+  },
+  "optionalDownload2Gb": ".18",
+  "plannedBudgetUsd": "1.00",
+  "assumptions": "No Free Tier/credits/taxes; all S3 versions total 2 GB for one month; no CloudWatch Logs, NAT, Lambda or alarms; Internet download estimate additional."
+}

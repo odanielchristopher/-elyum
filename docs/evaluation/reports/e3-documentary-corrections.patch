@@ -1,0 +1,422 @@
+diff --git a/docs/evaluation/evaluation-protocol-v0.3-draft.md b/docs/evaluation/evaluation-protocol-v0.3-draft.md
+--- a/docs/evaluation/evaluation-protocol-v0.3-draft.md
++++ b/docs/evaluation/evaluation-protocol-v0.3-draft.md
+@@ -7,29 +7,49 @@
+ - **Estado:** rascunho consolidado para revisão final do autor; revisão do orientador pendente
+ - **Objeto:** modificabilidade, portabilidade estrutural e overhead do Elyum
+ - **Contrato funcional:** `evaluation-contracts-v2.md`
+-- **Histórico:** as versões 0.1 e 0.2 permanecem preservadas; esta proposta altera somente E3
++- **Histórico:** as versões 0.1 e 0.2 permanecem preservadas; esta proposta revisa E3 e corrige o escopo de P1 e a política de IA conforme o registro abaixo
+ 
+ O protocolo deve ser congelado antes da coleta. Mudanças posteriores exigem
+ nova versão, justificativa e análise de impacto.
+ 
++### Histórico da proposta 0.3 — 27 de novembro de 2026
++
++- Migração de E3 do notebook para EC2, com contenção da VM em lugar do critério
++  térmico do notebook, inclusive nas seções 7 e 8.
++- Correção de P1: a unidade é a aplicação de referência completa, não a fatia
++  vertical anteriormente descrita. O contrato v2, revisão proposta 2.1, acompanha
++  essa correção. Manifestos e scripts do recorte anterior devem ser alinhados e
++  validados antes de medir P1; relatórios históricos não são reescritos.
++- B3 trata HTTP 400 contratual como resposta esperada; falhas de transporte e
++  respostas inesperadas são contabilizadas separadamente.
++- Análise de E3 descritiva e pareada, sem bootstrap ou intervalos de confiança;
++  dados brutos preservados e disponibilizados.
++- Restrição de IA na implementação medida explicitamente limitada a M1–M3;
++  ajustes no executor E3 durante o piloto exigem registro antes do congelamento.
++
++Justificativa: alinhar o método ao ambiente EC2 e corrigir ambiguidades de
++escopo, erro e autoria antes da coleta. Impacto: revisar o inventário de P1 e
++validar o executor, seus contadores e relatórios no piloto. A auditoria é um diagnóstico; este registro não atribui aprovação do protocolo
++ao autor. A proposta continua sem aprovação ou congelamento.
++
+ ## 1. Perguntas de pesquisa
+ 
+ - **RQ1 — Modificabilidade:** como o Elyum afeta tamanho e propagação de
+   mudanças funcionais e transversais?
+-- **RQ2 — Portabilidade:** qual parcela da fatia vertical selecionada é
++- **RQ2 — Portabilidade:** qual parcela da aplicação de referência é
+   preservada na troca Fastify→Express, com e sem Elyum?
+ - **RQ3 — Desempenho:** qual overhead de latência, throughput, CPU e memória é
+   introduzido pelo Elyum em relação ao uso direto do mesmo host?
+ 
+ Não se pretende demonstrar produtividade geral, superioridade universal,
+-portabilidade da aplicação inteira ou limite universal de overhead.
++portabilidade de aplicações em geral ou limite universal de overhead.
+ 
+ ## 2. Estudos
+ 
+ | Estudo | Tratamentos | Evidência |
+ | --- | --- | --- |
+ | E1 — mudanças M1–M3 | EF × FN | correção, churn, arquivos, componentes e propagação |
+-| E2 — portabilidade P1 | EF→EE × FN→EN | preservação estrutural da fatia selecionada |
++| E2 — portabilidade P1 | EF→EE × FN→EN | preservação estrutural da aplicação de referência |
+ | E3 — desempenho B1–B3 | EF×FN e EE×EN | throughput, latência, CPU, RSS e erros |
+ 
+ As quatro aplicações são funcionalmente equivalentes no baseline e possuem
+@@ -84,6 +104,9 @@
+ produtividade.
+ 
+ ### 4.3 Recursos e IA durante os patches
++
++As permissões e proibições desta seção aplicam-se à implementação dos patches
++medidos M1–M3. A preparação e os ajustes do executor E3 seguem a seção 9.
+ 
+ Permitidos, com registro:
+ 
+@@ -137,9 +160,11 @@
+ 
+ ## 5. E2 — Portabilidade P1
+ 
+-P1 mede somente a fatia definida no contrato, embora as quatro aplicações
+-implementem o baseline completo. Um arquivo entra quando a dependência transitiva
+-da fatia o utiliza, mesmo que também atenda outra rota.
++P1 mede a aplicação de referência completa definida no contrato: todas as rotas
++do baseline e todos os arquivos de produção de cada tratamento, inclusive
++composição, integração HTTP e inicialização. Suíte externa, fixtures, scripts,
++build gerado e documentação ficam fora das métricas de produção. O manifesto
++deve justificar o inventário completo antes da comparação.
+ 
+ O script preserva:
+ 
+@@ -173,7 +198,9 @@
+ sinais de contenção da VM e risco de saturação do gerador. Não se presume que
+ vCPUs distintas correspondam a núcleos físicos independentes. A temperatura
+ do notebook deixa de ser critério: não se dispõe de uma medida térmica física
+-equivalente e confiável para a VM; contenção e frequência devem ser observadas.
++equivalente e confiável para a VM. Frequência, quando disponível, é apenas
++metadado contextual e não é critério obrigatório de invalidação. Os critérios de
++contenção serão definidos no piloto e aplicados simetricamente aos tratamentos.
+ 
+ ### 6.2 Piloto
+ 
+@@ -202,23 +229,41 @@
+ - respostas verificadas antes de cada bloco;
+ - descartes somente por critérios prévios; dados descartados permanecem salvos.
+ 
++B1 e B2 esperam HTTP 200; B3 espera HTTP 400 contratual. Corpo bruto e headers
++normativos são verificados por requisições de controle antes e depois da carga,
++fora da janela medida. Uma divergência nessas verificações invalida a execução.
++Durante a medição, a saída JSON agregada do `oha` observa distribuições de status
++HTTP e de falhas de transporte, além de throughput e latências; ela não verifica
++corpo e headers de cada resposta. Essa limitação de cobertura deve constar no
++relatório. Status 400 de B3 integra throughput e latências e não é falha. Status
++inesperados e falhas de transporte observados pelo gerador são contabilizados
++separadamente e invalidam a execução, sem alegar verificação integral dos corpos.
++
+ ### 6.4 Métricas e análise
+ 
+ Por execução:
+ 
+ - requests/s;
+ - latência média, p50, p95 e p99;
+-- taxa e contagem de erros;
++- contagem de respostas esperadas, inclusive HTTP 400 de B3;
++- contagem e taxa, separadas, de falhas de transporte e status inesperados
++  observáveis pelo `oha`;
++- resultado das verificações externas de corpo e headers antes/depois da carga;
+ - CPU média do servidor;
+ - RSS mediana e máxima;
+ - uso do gerador para detectar saturação;
+ - sinais de contenção e metadados do ambiente.
+ 
+-Para cada par próximo no tempo, calcular diferença absoluta e relativa. Relatar
+-média e mediana dos efeitos relativos, sem eleger uma única medida principal.
+-Para ambas, calcular intervalo de confiança de 95% por bootstrap pareado com
+-10.000 reamostragens e seed fixa `20261025`. Valores negativos são preservados.
+-Todos os dados brutos, não apenas melhores execuções, são publicados.
++A análise é descritiva e pareada: para EF×FN e EE×EN, no mesmo cenário, carga e
++repetição, calcular a diferença absoluta (Elyum menos nativo) e a relativa
++((Elyum / nativo) − 1), preservando o identificador do par próximo no tempo.
++Denominador zero gera valor relativo indefinido, com motivo registrado. Relatar
++valores individuais e média e mediana dos efeitos relativos, sem eleger uma
++única medida principal. Valores negativos são preservados. Não calcular
++bootstrap, intervalos de confiança ou testes de hipótese. Se um membro for
++invalidado, preservar ambos e registrar o par como incompleto, sem substituição
++silenciosa. Todos os dados brutos, não apenas melhores execuções, são
++preservados e disponibilizados.
+ 
+ ## 7. Invalidação e desvios
+ 
+@@ -226,9 +271,11 @@
+ 
+ - falha do servidor, harness ou gerador;
+ - diferença funcional;
+-- taxa de erro não prevista;
++- falhas de transporte ou respostas inesperadas, separadas do HTTP 400 esperado
++  de B3;
+ - mudança de dependência;
+-- temperatura/frequência fora do critério;
++- contenção da VM fora dos critérios definidos no piloto, aplicados
++  simetricamente aos quatro tratamentos; frequência não é critério obrigatório;
+ - processo externo relevante;
+ - aplicação incorreta do cenário;
+ - mudança do protocolo após observação dos resultados.
+@@ -242,24 +289,37 @@
+ - **Interna:** experiência do autor, aprendizado e autoria dos testes; mitigar
+   com ordem alternada, cenários independentes e registro explícito.
+ - **Assistência:** uso desigual de IA; mitigar com fronteira operacional e log.
+-- **Portabilidade:** P1 avalia somente uma fatia e artefatos assistidos por IA.
+-- **Desempenho:** mesma máquina, competição de CPU e throttling térmico; mitigar
+-  com piloto, monitoramento, afinidade quando validada, ordem balanceada,
+-  resfriamento e múltiplas repetições.
+-- **Externa:** um domínio, um autor, duas versões de framework, um notebook e
+-  cargas sintéticas; não generalizar automaticamente.
+-- **Conclusão:** poucas observações; preservar valores individuais, efeito e
+-  intervalos, sem testes inadequados de produtividade.
++- **Portabilidade:** P1 avalia uma aplicação de referência e artefatos assistidos
++  por IA; não representa aplicações em geral.
++- **Desempenho:** mesma VM, competição de CPU, contenção do host e variação de
++  frequência; mitigar com piloto, monitoramento, afinidade quando validada,
++  ordem balanceada, critérios de contenção definidos no piloto e múltiplas
++  repetições. A topologia
++  deve distinguir vCPUs e núcleos físicos; não se usa temperatura do notebook.
++- **Externa:** um domínio, um autor, duas versões de framework, uma configuração
++  EC2 em uma região e cargas sintéticas; não generalizar automaticamente.
++- **Conclusão:** poucas observações; preservar valores individuais e efeitos
++  pareados, com análise descritiva e sem inferência estatística ou generalizações
++  de produtividade.
+ 
+ ## 9. Política de IA antes e depois da coleta
+ 
+ Antes da tag, IA pode auxiliar adapter, scaffolding, quatro baselines, testes,
+ scripts, documentação e diagnóstico, com revisão humana e registro.
+ 
+-Depois da tag, IA não pode implementar, corrigir, refatorar, revisar ou sugerir
+-soluções de M1–M3. Após o commit final informado pelo autor, pode apenas executar
+-scripts determinísticos somente leitura e registrar saídas; falhas não podem ser
+-corrigidas ou diagnosticadas pela IA.
++Na implementação medida de M1–M3, depois da tag, IA não pode implementar,
++corrigir, refatorar, revisar ou sugerir soluções. Após o commit final do patch
++informado pelo autor, pode apenas executar scripts determinísticos somente
++leitura e registrar saídas; falhas desses patches não podem ser corrigidas ou
++diagnosticadas pela IA.
++
++A restrição de implementação medida de M1–M3 não impede assistência na
++preparação ou nos ajustes do executor E3 durante o piloto. Cada ajuste deve
++registrar data, motivo, participação de IA, diff/commit, versões, testes e impacto
++nos dados de piloto antes do congelamento. Dados de piloto ficam separados dos
++finais. O executor e seus parâmetros devem ser revisados e congelados antes da
++coleta oficial; mudanças posteriores exigem registro de desvio, nova revisão e
++avaliação de reexecução dos dados afetados.
+ 
+ IA pode apoiar revisão linguística de texto escrito pelo autor. Não pode fabricar,
+ selecionar ou embelezar dados, inventar referências, substituir interpretação ou
+@@ -278,7 +338,7 @@
+ 
+ ### E2
+ 
+-- [ ] manifesto da fatia revisado antes dos resultados;
++- [ ] manifesto da aplicação de referência completa alinhado e revisado antes dos resultados;
+ - [ ] hashes e origem registrados;
+ - [ ] suíte comum verde;
+ - [ ] scripts estruturais validados.
+diff --git a/docs/evaluation/evaluation-contracts-v2.md b/docs/evaluation/evaluation-contracts-v2.md
+--- a/docs/evaluation/evaluation-contracts-v2.md
++++ b/docs/evaluation/evaluation-contracts-v2.md
+@@ -2,15 +2,26 @@
+ 
+ ## Status
+ 
+-- **Versão:** 2.0
+-- **Data:** 25 de outubro de 2026
++- **Versão:** 2.1 (proposta para revisão)
++- **Data:** 27 de novembro de 2026
+ - **Estado:** rascunho consolidado para revisão final do autor; revisão do orientador pendente
+ - **Escopo:** baseline funcional, M1–M3, P1 e B1–B3
+ - **Substitui:** decisões funcionais ainda abertas em `evaluation-scenarios-v1.md`
+ - **Não substitui:** o registro histórico do protocolo 0.1
+ 
+-Este documento congela o comportamento que deve orientar a construção dos quatro
+-tratamentos. Ele não contém soluções para os patches medidos. Mudanças posteriores
++### Histórico da revisão proposta 2.1
++
++Em 27 de novembro de 2026, P1 foi corrigido de fatia vertical para aplicação de
++referência completa, em alinhamento com o rascunho do protocolo 0.3. A revisão
++2.0, de 25 de outubro de 2026, descrevia cinco rotas e dependência transitiva;
++essa descrição fica registrada como escopo anterior. Impacto: alinhar e validar
++scripts e manifestos para todas as rotas e arquivos de produção antes de medir
++P1. A classificação de B3 como HTTP 400 esperado foi explicitada, sem mudança de
++payload, status ou corpo. Nenhuma dessas correções congela o contrato ou autoriza
++coleta oficial.
++
++Este rascunho define o comportamento dos quatro tratamentos a revisar antes do
++congelamento. Ele não contém soluções para os patches medidos. Mudanças posteriores
+ devem receber nova versão, justificativa, data e avaliação do impacto.
+ 
+ ## 1. Tratamentos
+@@ -227,6 +238,13 @@
+ 
+ ### 5.5 B3
+ 
++HTTP 400 com o corpo abaixo é a resposta esperada de B3 e integra throughput e
++latência. Corpo e headers normativos são verificados antes e depois da carga por
++requisições de controle. Durante a medição, o JSON agregado do `oha` só permite
++classificar status HTTP e falhas de transporte, sem verificar corpo/headers de
++cada resposta. Divergências nos controles, status inesperados e falhas de
++transporte invalidam a execução; o HTTP 400 contratual não integra essas falhas.
++
+ Payload oficial:
+ 
+ ```json
+@@ -343,27 +361,33 @@
+ durante a execução de um caso de uso. A implementação interna pode variar; a
+ propriedade observada deve ser equivalente.
+ 
+-## 9. P1 — Portabilidade da fatia vertical
++## 9. P1 — Portabilidade da aplicação de referência
+ 
+ Pares:
+ 
+ - EF → EE;
+ - FN → EN.
+ 
+-Fatia medida:
++Aplicação de referência medida (baseline completo):
+ 
+ ```text
+ GET  /health
++POST /products
++GET  /products
+ POST /orders/preview
+ POST /orders
+ GET  /orders
+ GET  /orders/:id
+-```
+-
+-Todas as aplicações continuam implementando o baseline completo. Para P1,
+-entram os arquivos e componentes da dependência transitiva real da fatia,
+-inclusive arquivos compartilhados com rotas fora dela. O manifesto registra
+-mapeamento semântico, origem, hash, componente e regra de inclusão.
++PATCH /orders/:id/status
++```
++
++Para P1, entram todos os arquivos de produção da raiz de cada tratamento,
++incluindo domínio, aplicação, infraestrutura, apresentação, integração HTTP,
++composição e inicialização (`index.ts` e `main.ts`). Não se limita o inventário
++à dependência transitiva de rotas selecionadas. Suíte externa, fixtures, scripts,
++build gerado e documentação ficam fora das métricas de produção. O manifesto
++registra mapeamento semântico, origem, hash, componente e regra de inclusão e
++deve ser alinhado e validado para esse escopo antes dos resultados.
+ 
+ Métricas:
+ 
+@@ -377,7 +401,8 @@
+ 
+ P1 é uma comparação estrutural de artefatos construídos com assistência de IA,
+ não uma medida de tempo ou produtividade humana. A conclusão limita-se à
+-portabilidade da fatia vertical selecionada.
++portabilidade da aplicação de referência avaliada, sem generalização automática
++para outras aplicações.
+ 
+ ## 10. Regras de prontidão
+ 
+diff --git a/docs/evaluation/codex-phase4-implementation-plan.md b/docs/evaluation/codex-phase4-implementation-plan.md
+--- a/docs/evaluation/codex-phase4-implementation-plan.md
++++ b/docs/evaluation/codex-phase4-implementation-plan.md
+@@ -1,4 +1,11 @@
+ # Plano e prompt para o Codex — baseline experimental do Elyum
++
++> Nota histórica de 27 de novembro de 2026: este plano registra a construção do
++> baseline. As referências abaixo à fatia P1 descrevem o recorte daquela fase;
++> a revisão proposta 2.1 dos [contratos v2](./evaluation-contracts-v2.md) e o
++> [rascunho do protocolo 0.3](./evaluation-protocol-v0.3-draft.md) corrigem P1 para
++> a aplicação de referência completa. Scripts e manifestos ainda precisam ser
++> alinhados e validados antes da medição. Não há congelamento ou coleta autorizada.
+ 
+ ## Objetivo desta execução
+ 
+diff --git a/packages/evaluation/README.md b/packages/evaluation/README.md
+--- a/packages/evaluation/README.md
++++ b/packages/evaluation/README.md
+@@ -3,6 +3,12 @@
+ Four independent implementations of the order API follow the
+ [functional contract v2](../../docs/evaluation/evaluation-contracts-v2.md) and
+ [protocol v0.2](../../docs/evaluation/evaluation-protocol-v0.2.md).
++
++The [protocol v0.3 draft](../../docs/evaluation/evaluation-protocol-v0.3-draft.md)
++and contract revision 2.1 propose P1 over the complete reference application and
++E3 on EC2. They remain subject to review and freeze. B3's contractual HTTP 400
++is an expected response; transport failures and unexpected responses are separate
++failure categories.
+ 
+ | ID  | Production root                   | Composition and HTTP                                    |
+ | --- | --------------------------------- | ------------------------------------------------------- |
+@@ -77,15 +83,19 @@
+ - `manifests/applications.json`: file inventories, external production packages,
+   allowed dependencies and the explicitly empty set of shared production code.
+ - `manifests/component-map.json`: responsibility, current SHA-256, semantic
+-  EF→EE/FN→EN mapping and static dependency reachability for the P1 slice.
++  EF→EE/FN→EN mapping and static dependency reachability from the previous P1
++  scope. Its P1 inclusion rules still require alignment with the complete
++  reference application before measuring P1.
+ - `manifests/provenance.json`: original source commit/path/hash and copy/adaptation
+   origin for each file.
+ - `manifests/ef-structural-origin.json`: unchanged record of the original EF move.
+ 
+-The startup graph includes combined route-registration and composition modules,
+-including dependencies also used by routes outside P1. The inventory keeps those
+-whole files; it does not split them to improve a comparison. `main.ts` is a CLI
+-launcher and is outside the graph used by the external harness.
++The existing startup graph includes combined route-registration and composition
++modules and keeps whole files. It currently excludes the CLI launcher `main.ts`
++from the graph used by the external harness. The revised P1 scope includes all
++production files and all baseline routes, including initialization; the current
++graph alone does not establish coverage of that scope. Historical baseline
++reports describe the previous scope.
+ 
+ The boundary check parses static imports, re-exports, import types, `require()`
+ and dynamic imports. Non-literal module loading is rejected. The common harness
+diff --git a/docs/evaluation/ai-usage-log.md b/docs/evaluation/ai-usage-log.md
+--- a/docs/evaluation/ai-usage-log.md
++++ b/docs/evaluation/ai-usage-log.md
+@@ -157,3 +157,48 @@
+ - Não houve coleta, benchmark oficial, resultado experimental, cenário M1–M3,
+   mudança medida P1, tag ou interpretação. A autoria assistida fica declarada;
+   revisão/compreensão final do autor e revisão do orientador permanecem pendentes.
++
++## 27 de novembro de 2026 — Revisão documental de P1 e E3
++
++- Autor solicitou correções documentais no rascunho 0.3 e um plano operacional
++  AWS separado. Este registro não atribui aprovação do protocolo ao autor;
++  não houve congelamento ou coleta oficial.
++- Assistência de IA: correção do escopo de P1 para a aplicação de referência
++  completa no protocolo, contrato e README; classificação do HTTP 400 esperado
++  de B3; análise descritiva e pareada sem bootstrap; contenção da VM em lugar do
++  critério térmico do notebook; esclarecimento da política de IA; plano AWS e
++  diff documental para revisão.
++- Versões anteriores do protocolo e relatórios históricos preservados. Scripts
++  e manifestos de P1 ainda precisam de alinhamento ao novo escopo; nenhuma
++  implementação, métrica ou conclusão de P1 foi produzida nesta revisão.
++- Nenhum código de aplicação/executor ou recurso AWS alterado, nenhum patch
++  M1–M3 implementado, nenhuma tag criada e nenhuma coleta executada. O protocolo,
++  as versões e os parâmetros finais continuam pendentes de revisão e congelamento.
++
++## 27 de novembro de 2026 — Executor E3 e correções posteriores
++
++- Autor solicitou corrigir as afirmações de aprovação no protocolo/log, distinguir
++  controles HTTP antes/depois dos contadores do oha durante a carga, remover
++  frequência como gate obrigatório e aplicar critérios de contenção simétricos
++  definidos no piloto. Não há aprovação do protocolo ou congelamento registrado.
++- Assistência de IA nesta etapa: executor local, plano balanceado com seed,
++  controles de respostas, integração oha/pidstat, métricas e relatórios dos brutos,
++  gates de coleta, checkpoints e interface de entrega externa aguardada; testes
++  de falha, comandos/configs e documentação. Não houve alteração das aplicações
++  de produção nem implementação de M1–M3.
++- Validação: 19 testes do executor; regressão do pacote com 384 testes Vitest e
++  20 Node, tipos, lint/formatação; pilotos técnicos de 0,2/3 s e falhas simuladas,
++  todos identificados como piloto e preservados, inclusive inválidos. Detalhes e
++  IDs no [relatório local](./reports/e3-local-executor-validation.md).
++- As iterações do piloto adicionaram validação de integridade e controles salvos,
++  conferência de cobertura de amostras/CPU do gerador, estados finais, limpeza de
++  processos e callbacks de checkpoint com timeout e inventários de bloco
++  restritos a arquivos imutáveis. Cada run preserva o hash do
++  executor, configuração, versões e brutos; não é uma série congelada para análise
++  oficial. O diff/commit desta implementação ainda depende de revisão do autor.
++- Plano AWS reduzido a EC2, gp3, SSM, S3/checkpoints e término pelo SO ou Scheduler
++  externo. Lambda reconciliadora, DLQ e alarmes adicionais são opcionais mediante
++  falha demonstrada no piloto AWS, que ainda não ocorreu. Estimativa consultada
++  em catálogos públicos oficiais, com hipóteses e cálculos preservados em JSON.
++- Nenhum recurso AWS criado, nenhuma tag/arquivo de aprovação produzido e nenhuma
++  coleta oficial executada. As versões de teste não constituem congelamento.

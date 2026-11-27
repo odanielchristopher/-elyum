@@ -1,5 +1,12 @@
 # Plano e prompt para o Codex — baseline experimental do Elyum
 
+> Nota histórica de 27 de novembro de 2026: este plano registra a construção do
+> baseline. As referências abaixo à fatia P1 descrevem o recorte daquela fase;
+> a revisão proposta 2.1 dos [contratos v2](./evaluation-contracts-v2.md) e o
+> [rascunho do protocolo 0.3](./evaluation-protocol-v0.3-draft.md) corrigem P1 para
+> a aplicação de referência completa. Scripts e manifestos ainda precisam ser
+> alinhados e validados antes da medição. Não há congelamento ou coleta autorizada.
+
 ## Objetivo desta execução
 
 Construir e validar as quatro aplicações equivalentes do baseline e a suíte

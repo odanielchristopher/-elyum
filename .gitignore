@@ -71,3 +71,10 @@ coverage
 tsconfig.tsbuildinfo
 dist
 .typecheck
+
+# Evaluation raw runs (pilot and final remain separate)
+packages/evaluation/results/
+
+# Python CLI bytecode
+__pycache__/
+*.pyc

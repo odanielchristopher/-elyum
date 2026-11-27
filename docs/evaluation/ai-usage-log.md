@@ -157,3 +157,63 @@
 - Não houve coleta, benchmark oficial, resultado experimental, cenário M1–M3,
   mudança medida P1, tag ou interpretação. A autoria assistida fica declarada;
   revisão/compreensão final do autor e revisão do orientador permanecem pendentes.
+
+## 27 de novembro de 2026 — Revisão documental de P1 e E3
+
+- Autor solicitou correções documentais no rascunho 0.3 e um plano operacional
+  AWS separado. Este registro não atribui aprovação do protocolo ao autor;
+  não houve congelamento ou coleta oficial.
+- Assistência de IA: correção do escopo de P1 para a aplicação de referência
+  completa no protocolo, contrato e README; classificação do HTTP 400 esperado
+  de B3; análise descritiva e pareada sem bootstrap; contenção da VM em lugar do
+  critério térmico do notebook; esclarecimento da política de IA; plano AWS e
+  diff documental para revisão.
+- Versões anteriores do protocolo e relatórios históricos preservados. Scripts
+  e manifestos de P1 ainda precisam de alinhamento ao novo escopo; nenhuma
+  implementação, métrica ou conclusão de P1 foi produzida nesta revisão.
+- Nenhum código de aplicação/executor ou recurso AWS alterado, nenhum patch
+  M1–M3 implementado, nenhuma tag criada e nenhuma coleta executada. O protocolo,
+  as versões e os parâmetros finais continuam pendentes de revisão e congelamento.
+
+## 27 de novembro de 2026 — Executor E3 e correções posteriores
+
+- Autor solicitou corrigir as afirmações de aprovação no protocolo/log, distinguir
+  controles HTTP antes/depois dos contadores do oha durante a carga, remover
+  frequência como gate obrigatório e aplicar critérios de contenção simétricos
+  definidos no piloto. Não há aprovação do protocolo ou congelamento registrado.
+- Assistência de IA nesta etapa: executor local, plano balanceado com seed,
+  controles de respostas, integração oha/pidstat, métricas e relatórios dos brutos,
+  gates de coleta, checkpoints e interface de entrega externa aguardada; testes
+  de falha, comandos/configs e documentação. Não houve alteração das aplicações
+  de produção nem implementação de M1–M3.
+- Validação: 19 testes do executor; regressão do pacote com 384 testes Vitest e
+  20 Node, tipos, lint/formatação; pilotos técnicos de 0,2/3 s e falhas simuladas,
+  todos identificados como piloto e preservados, inclusive inválidos. Detalhes e
+  IDs no [relatório local](./reports/e3-local-executor-validation.md).
+- As iterações do piloto adicionaram validação de integridade e controles salvos,
+  conferência de cobertura de amostras/CPU do gerador, estados finais, limpeza de
+  processos e callbacks de checkpoint com timeout e inventários de bloco
+  restritos a arquivos imutáveis. Cada run preserva o hash do
+  executor, configuração, versões e brutos; não é uma série congelada para análise
+  oficial. O diff/commit desta implementação ainda depende de revisão do autor.
+- Plano AWS reduzido a EC2, gp3, SSM, S3/checkpoints e término pelo SO ou Scheduler
+  externo. Lambda reconciliadora, DLQ e alarmes adicionais são opcionais mediante
+  falha demonstrada no piloto AWS, que ainda não ocorreu. Estimativa consultada
+  em catálogos públicos oficiais, com hipóteses e cálculos preservados em JSON.
+- Nenhum recurso AWS criado, nenhuma tag/arquivo de aprovação produzido e nenhuma
+  coleta oficial executada. As versões de teste não constituem congelamento.
+
+## 27 de novembro de 2026 — Preparação do piloto AWS autorizado
+
+- Autor solicitou preparar e executar somente piloto E3 na AWS, sem coleta oficial,
+  sem alterações M1–M3 e sem corrigir/retomar a mesma campanha após um defeito.
+- Estado inicial: SHA 9fb75ca, implementação local/documentos ainda sem commit.
+  Divergências, matriz prospectiva, custos e critérios foram registrados no
+  [plano prévio](./e3-aws-pilot-plan-2026-11-27.md), antes de provisionar.
+- Assistência: provisionador por AWS CLI, guard Scheduler, bootstrap e uploads
+  verificados, agregação de relatório, testes de integridade/afinidade/CSV e ordem
+  latina para piloto de uma repetição. Código de produção dos tratamentos intacto.
+- Matriz planejada: 36 execuções exploratórias e 8 de sensibilidade à afinidade do
+  gerador, todas 30/60 s. Canário separado sem benchmark testa término externo.
+- A autorização deste piloto não aprova/congela o protocolo, não escolhe cargas
+  finais e não permite `perf:collect`. Resultado e recursos serão registrados ao fim.

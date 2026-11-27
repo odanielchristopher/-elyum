@@ -26,7 +26,11 @@
     "start:fn": "node --enable-source-maps dist/fastify-native/src/main.js",
     "start:ee": "node --enable-source-maps dist/elyum-express/src/main.js",
     "start:en": "node --enable-source-maps dist/express-native/src/main.js",
-    "test:manifests": "node scripts/manifests-cases.mjs"
+    "test:manifests": "node scripts/manifests-cases.mjs",
+    "perf:pilot": "node scripts/performance/cli.mjs pilot",
+    "perf:collect": "node scripts/performance/cli.mjs collect",
+    "perf:report": "node scripts/performance/cli.mjs report",
+    "test:runner": "vitest run tests/performance"
   },
   "dependencies": {
     "@elyum/core": "workspace:*",

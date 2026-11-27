@@ -1,0 +1,33 @@
+{
+  "seed": 20261127,
+  "repetitions": 1,
+  "warmupSeconds": 0.2,
+  "measureSeconds": 3,
+  "timeoutSeconds": 2,
+  "maxDurationSeconds": 300,
+  "concurrency": {
+    "B1": [1],
+    "B2": [1],
+    "B3": [1]
+  },
+  "generatorCpuCapacity": 1,
+  "maxGeneratorCpuPercent": 95,
+  "containment": {
+    "maxStealPercent": null,
+    "maxCpuPressurePercent": null
+  },
+  "affinity": {
+    "server": null,
+    "generator": null
+  },
+  "tools": {
+    "oha": "oha",
+    "pidstat": "pidstat"
+  },
+  "versions": {
+    "node": "24.15.0",
+    "oha": "oha 1.17.0",
+    "pidstat": "sysstat version 12.6.1",
+    "utilLinux": "lscpu from util-linux 2.39.3"
+  }
+}
