@@ -262,3 +262,22 @@
   no spec antes de provisionar. Não foram alteradas aplicações de produção/M1–M3.
 - O novo piloto terá proveniência própria. Falha não será corrigida e retomada
   dentro do mesmo ID. Concorrências finais e congelamento dependem do autor.
+
+## 27 de novembro de 2026 — Nova campanha encerrada antes da EC2
+
+- Campanha `e3p-20261127t121300z`, SHA `64ed889`, resultado FAILED na preparação.
+  PUT de inputs/pilot-spec.json retornou sucesso, mas o HEAD imediato retornou404.
+  Nenhuma chamada RunInstances; zero válidas, zero inválidas,44 não executadas.
+- Assistência de IA: conferência posterior somente leitura encontrou uma versão
+  do objeto, sem delete markers, com checksum igual ao local; causa do404 não
+  estabelecida. Não foi atribuída a consistência eventual normal do S3.
+- Controlador publicou estado/relatório parcial e conferiu limpeza automaticamente.
+  Limpeza repetida confirmou ausência dos recursos; não houve VM, volume ou
+  Scheduler. Persistem o bucket novo e o histórico, com dados separados.
+- Relatório/inventários/comprovantes disponibilizados em prefixo review/ da nova
+  campanha e no [relatório do desfecho](./reports/e3-aws-pilot-retry-2026-11-27.md).
+  Nenhuma correção ou retomada depois dessa falha, nenhum outro ID iniciado.
+- As correções dos três problemas anteriores passaram nos testes locais, mas sua
+  validação completa na EC2 continua pendente. Não houve medição AWS nova,
+  combinação com as 15 medições históricas, escolha de cargas, congelamento do
+  protocolo, implementação M1–M3 ou coleta oficial.
