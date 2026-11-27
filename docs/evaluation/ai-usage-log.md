@@ -217,3 +217,26 @@
   gerador, todas 30/60 s. Canário separado sem benchmark testa término externo.
 - A autorização deste piloto não aprova/congela o protocolo, não escolhe cargas
   finais e não permite `perf:collect`. Resultado e recursos serão registrados ao fim.
+
+## 27 de novembro de 2026 — Piloto AWS encerrado com falha
+
+- Autorização: somente piloto E3, campanha `e3p-20261127t061407z`, código
+  `4bc3afa70314c42fbf4b8a2794b326a53994f156`, sem tag de baseline oficial.
+- Assistência de IA: provisionamento, canário do Scheduler, execução congelada,
+  recuperação/conferência de artefatos, contabilidade estimada e relatório
+  descritivo. Das 44 células, 15 válidas, 1 inválida por cobertura temporal do
+  pidstat e 28 não executadas. HTTP B3 foi verificado como 400 nos controles,
+  mas não chegou à medição de carga. Não houve correção/retomada do piloto.
+- Falhas adicionais preservadas: término normal do guest não comprovado e VM
+  remanescente; falha de conectividade do controlador seguida de término por API;
+  limpeza automática com `list index out of range`. Limpeza residual foi feita
+  separadamente e conferida por consultas AWS, sem modificar os estados originais.
+- Bucket privado e versões dos dados continuam preservados, com custo residual.
+  Instâncias, volumes, SG, roles/profile e grupo/agendamentos foram removidos.
+  Scheduler encerrou o canário; não se declara sucesso de todos os mecanismos.
+- Resultado, matriz completa/parcial, métricas, custos, horários, evidências,
+  decisões e caminhos S3 no [relatório do piloto](./reports/e3-aws-pilot-2026-11-27.md).
+  O suplemento foi enviado com inventário/checksums e verificação de recuperação.
+- Nenhuma coleta oficial, mudança M1–M3, escolha de concorrências finais ou
+  aprovação/congelamento do protocolo. Nova campanha depende de revisão das
+  falhas e validação das correções em etapa própria; não foi iniciada.
