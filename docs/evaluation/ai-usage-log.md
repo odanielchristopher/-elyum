@@ -458,3 +458,29 @@
 - Autor autorizou condicionalmente nova campanha após comprovação externa. Novo
   ID/SHA e matriz44/30–60s ficam registrados antes da VM; sem juntar dados,
   escolher cargas finais, aprovar protocolo ou executar perf:collect.
+
+## 28 de novembro de 2026 — Piloto acompanhado completo
+
+- Campanha e3p-20261128t030900z, SHA a584ec9646959a0795c9d9c5dbb055f395c6d529,
+  SUCCEEDED:44 VALID,0 INVALID,0 NOT_RUN; main36 e sensibilidade8. Todas as
+  tentativas30/60s, sem juntar dados anteriores ou repetir por upload.
+- Aplicações/versões/runner medido mantidos. Proteção nativa local conferida antes
+  da VM e periodicamente; zero eventos de suspensão no journal durante campanha,
+  97 consultas de estado da principal, maior intervalo47,002308s. Canário terminado
+  pelo Scheduler, comprovado no CloudTrail. Fonte/planos/provas preservados.
+- Guest concluiu com stage=completed/exit0/errors=[], processos parados e shutdown
+  aceito. Principal terminou por Client.InstanceInitiatedShutdown às01:29:44 BRT,
+  sem SSM/parada manual. Limpeza automática, repetida e independente confirmadas.
+  Trava do controlador liberada ao sair; trava limitada adicional só para finalizar
+  a recuperação/publicação local, liberada ao fim, sem settings permanentes.
+- Recuperados81 objetos, hashes/versões/arquivos internos conferidos. Relatórios
+  regenerados em ambas as fases com Node24.15.0: oito arquivos byte a byte idênticos.
+  Nas44 células:50.252.192 respostas esperadas,1.834.695400 de B3, zero transportes
+  e status inesperados; CPU pico gerador54%, trace59–60 amostras/PID, maxgap1,001303s.
+- Sensibilidade B1/EF e FN teve RPS~18,55%/~21,96% menor na fase posterior. Registro
+  descritivo pareado, sem atribuir causalidade, selecionar melhores ou fixar cargas;
+  exige revisão antes do congelamento. Nenhum gate foi relaxado.
+- Relatório completo em reports/e3-aws-pilot-monitored-campaign-2026-11-28.md;
+  custo estimado~US$0,30 com reservas, sem consulta de fatura. Só seis buckets de
+  campanhas persistem; dados antigos intactos. Nenhum perf:collect, tag oficial,
+  aprovação do protocolo ou alteração M1–M3. Parar após o piloto.
