@@ -423,3 +423,15 @@
   registrava a VM principal ausente no alvo do Scheduler. Não se infere horário
   exato de término nem cobrança efetiva. A correção de limpeza não foi usada em
   novas medições. Protocolo segue rascunho; nenhuma coleta oficial ou carga final.
+
+- Suplemento final:21 células válidas locais (17 antes,1 sobreposta,3 após a falha
+  do controlador),1 interrompida e22 não executadas, todas sinalizadas no CSV.
+  B3=400 passou nos controles HTTP, mas não teve medição; sensibilidade não começou.
+  Trace real59–60 amostras/PID, maior intervalo pareado1,001447s; EF/B1/c64 passou
+  com60 amostras e borda final~2ms. Não houve relaxamento de critério.
+- Após limpeza corrigida/repetida, consulta independente confirmou ausências e
+  cinco buckets persistentes. Relatório/custo distinguem shutdown solicitado,
+  ausência posterior e horário exato de término não capturado; estimativa~US$0,20,
+  cálculo conservador~US$0,64, sem consulta de cobrança efetiva. O suplemento
+  de recuperação fica separado dos artefatos originais e da publicação INCOMPLETE
+  do guest. Não houve outra campanha nem qualquer coleta oficial.
