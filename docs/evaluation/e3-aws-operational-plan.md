@@ -236,3 +236,13 @@ consulta indisponível declara UNVERIFIED/produced=null/key=null. O controlador
 não cria terminal de medição retrospectivo nem publica link ausente como entregue.
 Limpeza, finalização e Scheduler continuam independentes de entrega bem-sucedida.
 Nenhuma Lambda/alarmes adicionais; protocolo continua em revisão.
+
+## Controlador acompanhado — 28/11/2026
+
+[Nova evidência do host](./reports/e3-controller-host-suspend-2026-11-28.md) confirma
+suspensão local durante o piloto anterior, seguida de rede em retomada. A próxima
+campanha segue o [plano acompanhado](./e3-aws-pilot-monitored-plan-2026-11-28.md),
+com monitored.py e inibidor nativo temporário sleep/idle/tampa em modo block.
+A prova é exigida antes das operações AWS e preservada nos inputs. Confirmar a
+liberação da trava no encerramento; sem configurações permanentes. Isso trata a
+causa externa observada, sem relaxar gates ou substituir Scheduler, S3 ou limpeza.

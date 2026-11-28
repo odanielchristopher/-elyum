@@ -49,6 +49,12 @@ class FakeControl(ctl.Control):
     def put_json(self, *args): raise RuntimeError('Simulated upload incomplete')
 
 class Lifecycle(unittest.TestCase):
+    def test_required_local_inhibitor_blocks_aws_resources_before_run(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.spec['controllerProtection']={'required':True}
+            with patch('monitored.verify_inhibitor',side_effect=RuntimeError('No inhibitor')),self.assertRaisesRegex(RuntimeError,'No inhibitor'):
+                control.run()
+            self.assertEqual(control.state['state'],'PREPARED');self.assertEqual(control.calls,[]);self.assertFalse(control.alive)
     def test_bootstrap_trap_requests_shutdown_when_finalizer_itself_fails(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

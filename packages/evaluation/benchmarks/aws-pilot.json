@@ -84,5 +84,11 @@
       }
     }
   ],
-  "pilotPlan": "docs/evaluation/e3-aws-pilot-transport-plan-2026-11-27.md"
+  "pilotPlan": "docs/evaluation/e3-aws-pilot-monitored-plan-2026-11-28.md",
+  "controllerProtection": {
+    "required": true,
+    "command": "monitored.py",
+    "what": "sleep:idle:handle-lid-switch",
+    "mode": "block"
+  }
 }

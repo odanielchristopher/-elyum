@@ -103,7 +103,7 @@ class Control:
         initial = self.directory / 'summary-initial.md'
         initial.write_text('# Elyum AWS pilot\n\nState: INCOMPLETE\n\nPreparation in progress. Planned executions: ' + str(spec['plannedExecutions']) + '. No official collection.\n')
         self.upload(initial, spec['prefix'] + '/summary.md')
-        for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl']:
+        for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl'] + (['controller-inhibitor.json'] if spec.get('controllerProtection', {}).get('required') else []):
             self.upload(self.directory / filename, spec['prefix'] + '/inputs/' + filename)
         self.upload(Path(spec['bundle']), spec['prefix'] + '/inputs/source.tar.gz')
         for file in sorted((self.directory / 'launch-preflight').iterdir()): self.upload(file, spec['prefix'] + '/inputs/launch-preflight/' + file.name)
@@ -296,6 +296,9 @@ class Control:
 
     def run(self):
         if self.state['state'] != 'PREPARED': raise RuntimeError('Campaign cannot be resumed or restarted; inspect or clean it instead')
+        if self.spec.get('controllerProtection', {}).get('required'):
+            from monitored import verify_inhibitor
+            verify_inhibitor(self.directory)
         self.state['state'] = 'INCOMPLETE'; self.state['startedAt'] = now(); self.record()
         try:
             self.verify_launch_templates()

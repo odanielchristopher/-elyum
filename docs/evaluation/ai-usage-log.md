@@ -435,3 +435,26 @@
   cálculo conservador~US$0,64, sem consulta de cobrança efetiva. O suplemento
   de recuperação fica separado dos artefatos originais e da publicação INCOMPLETE
   do guest. Não houve outra campanha nem qualquer coleta oficial.
+
+## 28 de novembro de 2026 — Evidência de suspensão externa e nova tentativa acompanhada
+
+- Nova evidência do journal local: systemd-suspend entrou15:05:05 UTC de27/11 e
+  voltou15:15:14; NetworkManager estava CONNECTING na consulta fatal15:15:33 e
+  só chegou a CONNECTED_GLOBAL às15:15:49. Isso comprova suspensão/retomada do
+  computador controlador, fora das aplicações e da EC2 medida. Não se atribui
+  falha ao serviço AWS ou ao código funcional do Elyum; exceção de rede específica
+  e origem da solicitação de suspensão não foram preservadas/determinadas.
+- Guest continuou medindo; parada do serviço ocorreu depois, por SSM. Campanha
+  anterior continua FAILED/intacta; relatórios anteriores não são reescritos.
+- monitored.py obtém inibidor nativo temporário sleep:idle:handle-lid-switch/block,
+  confere prova antes do controlador e libera ao sair. Spec exige a trava antes
+  de operações AWS. Nenhuma configuração permanente do computador ou mudança
+  em aplicações/M1–M3/runner medido. Scheduler e critérios permanecem.
+- Gates: prova nativa de lock/liberação e recusa sem lock,18 casos de ciclo de
+  vida,401 Vitest,20 Node,18 S3 e sete casos nativos de UserData, tipos/TS6,
+  lint/formatação/sintaxe passaram. S3 isolado s3mon-20261128t030500z SUCCEEDED
+  às03:05:15 UTC, três falhas simuladas antes da rede recuperadas, bucket removido.
+  Preços/AMI/identidade renovados às03:04:47 UTC, mesmas tarifas.
+- Autor autorizou condicionalmente nova campanha após comprovação externa. Novo
+  ID/SHA e matriz44/30–60s ficam registrados antes da VM; sem juntar dados,
+  escolher cargas finais, aprovar protocolo ou executar perf:collect.
