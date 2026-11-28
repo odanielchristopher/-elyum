@@ -228,7 +228,7 @@ class Control:
         volume_ids.update(v['VolumeId'] for v in (volumes or {}).get('Volumes', []))
         def terminate(item):
             instance = self.observe(item)
-            if instance['State']['Name'] != 'terminated':
+            if instance['State']['Name'] not in ['terminated', 'absent']:
                 self.aws('ec2', 'terminate-instances', '--instance-ids', item['id'], optional=True)
                 self.aws('ec2', 'wait', 'instance-terminated', '--instance-ids', item['id'], optional=True)
                 if self.observe(item)['State']['Name'] not in ['terminated', 'absent']: raise RuntimeError('Instance still active')

@@ -96,6 +96,16 @@ class Lifecycle(unittest.TestCase):
             self.assertTrue(control.state['temporaryResourcesRemoved'])
             self.assertEqual(control.state['cleanupErrors'], [])
             self.assertGreater(len(control.calls), count)
+    def test_expired_absent_instance_skips_terminate_and_waiter(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.state['instances']=[{'id':'i-expired','volumes':['vol-gone']}]
+            original=control.aws
+            def aws(*args,**kwargs):
+                if args[:2]==('ec2','wait'):raise AssertionError('AWS waiter cannot confirm an expired instance')
+                if args[:2]==('ec2','terminate-instances'):raise AssertionError('Absent instances must not be terminated again')
+                return original(*args,**kwargs)
+            control.aws=aws;control.cleanup();control.cleanup()
+            self.assertTrue(control.state['temporaryResourcesRemoved']);self.assertEqual(control.state['cleanupErrors'],[])
     def test_partial_provisioning_discovers_and_terminates_unknown_instance(self):
         with tempfile.TemporaryDirectory() as root:
             control = FakeControl(root)

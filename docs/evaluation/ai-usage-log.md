@@ -398,3 +398,28 @@
 - Tarifas/identidade/AMI revalidados às14:35:25 UTC, mesmos preços. Plano novo
   registra matriz44, warmup30/medição60s, versões fixadas e limite externo3h;
   SHA/bundle ficam no spec antes da VM. Protocolo continua rascunho, sem perf:collect.
+
+## 27 de novembro de 2026 — Limpeza posterior do piloto de transporte
+
+- Campanha e3p-20261127t143730z executou com SHA c65e5de, sem alterar código durante
+  as medições. Controlador falhou em consulta EC2 por transporte às15:15 UTC;
+  publicação do erro esgotou três tentativas e a primeira limpeza não confirmou
+  término. Causa de transporte continua indeterminada. Nenhuma retomada do ID.
+- Parada pelo SSM às15:21:48 UTC; guest publicou INCOMPLETE/Run interrupted e
+  finalizador confirmou processos parados, ausência de erros e shutdown aceito.
+  Brutos:21 VALID,1 INVALID interrompida,22 NOT_RUN. As21 são válidas pelos gates
+  locais:17 anteriores à falha do controlador,1 sobreposta e3 posteriores. Todas
+  permanecem preservadas, sinalizadas e sem uso como conclusão do TCC.
+- Recuperação verificou58 objetos e manifestos. Relatórios da fase foram
+  regenerados com Node24.15.0 e coincidiram byte a byte. Nenhum dado histórico
+  de outra campanha foi incorporado.
+- A limpeza retomada horas depois revelou defeito adicional: instância expirada
+  aparecia ausente, mas o código ainda chamava terminate/waiter. Dois waiters
+  expiraram em90s. Correção posterior à medição trata absent como terminal,
+  sem ignorar falhas de API.17 testes de ciclo de vida passaram, incluindo o caso
+  que rejeita qualquer terminate/waiter de instância comprovadamente ausente.
+- Limpeza de recuperação e consultas independentes confirmaram instâncias,
+  volumes, SG, IAM/profile e Scheduler ausentes. CloudTrail às17:45:58 UTC já
+  registrava a VM principal ausente no alvo do Scheduler. Não se infere horário
+  exato de término nem cobrança efetiva. A correção de limpeza não foi usada em
+  novas medições. Protocolo segue rascunho; nenhuma coleta oficial ou carga final.
