@@ -32,7 +32,7 @@ def render_script(spec, kind):
         with tarfile.open(fileobj=zipped, mode='w') as archive:
             for name in ['finalize.py', 'aws_trace.py']:
                 data = (HERE / name).read_bytes(); entry = tarfile.TarInfo(name); entry.size = len(data); entry.mode = 0o600; archive.addfile(entry, io.BytesIO(data))
-    return (HERE / 'bootstrap.sh').read_text().replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__SUPPORT_BASE64__', base64.b64encode(support.getvalue()).decode())
+    return (HERE / 'bootstrap.sh').read_text().replace('__LOCAL_LIMIT_SECONDS__', str(spec.get('guestShutdownSeconds', 10200))).replace('__SERVICE_LIMIT_SECONDS__', str(spec.get('serviceMaxSeconds', 9000))).replace('__SNAP_HOLD_SECONDS__', str(spec['maxVmSeconds'] if 'maxVmSeconds' in spec else 10800)).replace('__BUCKET__', spec['bucket']).replace('__PREFIX__', spec['prefix']).replace('__CODE_SHA__', spec['codeSha']).replace('__ID__', spec['id']).replace('__AWSCLI_SHA256__', spec['assets']['awscli']['sha256']).replace('__SUPPORT_BASE64__', base64.b64encode(support.getvalue()).decode())
 
 
 def build_launch_request(spec, kind, script, security_group, profile):

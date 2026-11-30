@@ -10,7 +10,7 @@ STAGE=bootstrap
 mkdir -p /var/lib/elyum-pilot
 exec > >(tee -a /var/log/elyum-pilot.log) 2>&1
 # This timer is independent of Node and established before installation.
-systemd-run --unit=elyum-local-limit --on-active=170m /sbin/shutdown -h now
+systemd-run --unit=elyum-local-limit --on-active=__LOCAL_LIMIT_SECONDS__s /sbin/shutdown -h now
 # Embedded from the same committed source; available even if installation fails.
 printf '%s' '__SUPPORT_BASE64__' | base64 -d | tar -xz -C /var/lib/elyum-pilot
 mkdir -p /var/lib/elyum-pilot/bin
@@ -103,7 +103,7 @@ systemctl list-units --type=service --state=running --no-pager >/var/lib/elyum-p
 systemctl stop apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
 systemctl stop unattended-upgrades.service 2>/dev/null || true
 # Disallow unattended snap refresh during the pilot, while keeping SSM available.
-snap refresh --hold=3h 2>/dev/null || true
+snap refresh --hold=__SNAP_HOLD_SECONDS__s 2>/dev/null || true
 dpkg-query -W >/var/lib/elyum-pilot/dpkg-versions.txt
 aws verified-upload /var/lib/elyum-pilot/identity.json "$BUCKET" "$PREFIX/control/identity.json"
 aws verified-upload /var/lib/elyum-pilot/services-before.txt "$BUCKET" "$PREFIX/control/services-before.txt"
@@ -111,7 +111,7 @@ aws verified-upload /var/lib/elyum-pilot/dpkg-versions.txt "$BUCKET" "$PREFIX/co
 STAGE=pilot
 # The benchmark cannot start until installation/build and the external deadline are complete.
 systemd-run --unit=elyum-benchmark --property=Type=exec --property=KillMode=control-group \
-  --property=RuntimeMaxSec=150m --property=TimeoutStopSec=180 --wait --pipe \
+  --property=RuntimeMaxSec=__SERVICE_LIMIT_SECONDS__s --property=TimeoutStopSec=180 --wait --pipe \
   --working-directory=/opt/elyum --setenv=PATH="$PATH" --setenv=AWS_DEFAULT_REGION=us-east-1 \
   --setenv=AWS_PAGER= --setenv=LC_ALL=C --setenv=TZ=UTC \
   --setenv=ELYUM_AWS_BINARY="$ELYUM_AWS_BINARY" --setenv=ELYUM_AWS_AUDIT_LOG="$ELYUM_AWS_AUDIT_LOG" \

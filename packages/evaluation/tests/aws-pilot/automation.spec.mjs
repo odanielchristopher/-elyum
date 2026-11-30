@@ -264,7 +264,76 @@ describe('Native EC2 launch serialization', () => {
     const result = await promisify(execFile)('python3', [
       new URL('./launch-contract-cases.py', import.meta.url).pathname,
     ]);
-    expect(result.stderr).toContain('Ran 7 tests');
+    expect(result.stderr).toContain('Ran 8 tests');
     expect(result.stderr).toContain('OK');
   }, 30000);
+});
+
+describe('Official guest handoff', () => {
+  it('should pass the exact reviewed config and approval without adding runtime identity to its hash', async () => {
+    const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { runCampaign } = await import('../../scripts/aws-pilot/guest.mjs');
+    const template = JSON.parse(
+      await readFile(
+        new URL('../../benchmarks/aws-official.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const output = await mkdtemp(
+      path.join(os.tmpdir(), 'elyum-official-fixture-'),
+    );
+    const approval = { TEST_FIXTURE_ONLY: true };
+    const environment = { TEST_FIXTURE_ONLY: true };
+    let handoff;
+    try {
+      const result = await runCampaign(
+        {
+          ...template,
+          id: 'fixture',
+          bucket: 'fake',
+          prefix: 'test-only',
+          approval,
+          environment,
+        },
+        output,
+        {
+          invoke: async (command) => {
+            if (command === 'aws') throw new Error('AccessDenied');
+            return JSON.stringify({
+              cpus: [
+                { cpu: 0, core: 0, socket: 0, online: true },
+                { cpu: 1, core: 1, socket: 0, online: true },
+                { cpu: 2, core: 0, socket: 0, online: true },
+                { cpu: 3, core: 1, socket: 0, online: true },
+              ],
+            });
+          },
+          runEvaluation: async (config, options) => {
+            handoff = { config, options };
+            throw new Error('TEST_ONLY: no measurement');
+          },
+          uploadFile: async () => ({ sha256: 'fixture' }),
+          uploadJson: async () => ({ sha256: 'fixture' }),
+        },
+      );
+      expect(handoff.config).toEqual(template.phases[0].config);
+      expect(handoff.config.environment).toBeUndefined();
+      expect(handoff.options).toMatchObject({
+        mode: 'collect',
+        approval,
+        environment,
+      });
+      expect(result.counts).toEqual({
+        planned: 200,
+        valid: 0,
+        invalid: 0,
+        notRun: 200,
+      });
+      expect(result.state).toBe('FAILED');
+    } finally {
+      await rm(output, { recursive: true, force: true });
+    }
+  });
 });

@@ -11,6 +11,7 @@ import {
   inventory,
   json,
   message,
+  readJson,
   sha256,
   startProcess,
   stopProcess,
@@ -29,13 +30,24 @@ export const configHash = (config) => sha256(JSON.stringify(config));
 export async function executorHash() {
   return sha256(JSON.stringify(await inventory(scripts)));
 }
+export async function automationHash() {
+  const files = (await inventory(path.join(scripts, '../aws-pilot'))).filter(
+    (file) => !file.path.includes('__pycache__/'),
+  );
+  return sha256(JSON.stringify(files));
+}
 export async function checkApproval(config, approval, metadata) {
   if (
     !approval ||
     approval.approved !== true ||
     !approval.reviewedBy ||
     !approval.reviewedAt ||
-    !approval.pilotRunId?.startsWith('pilot-')
+    !approval.automationHash ||
+    !(
+      approval.pilotRunId?.startsWith('pilot-') ||
+      approval.pilotRunId?.startsWith('e3p-')
+    ) ||
+    (config.pilotRunId && approval.pilotRunId !== config.pilotRunId)
   )
     throw new Error(
       'Human review of protocol and pilot is required before collection',
@@ -44,6 +56,7 @@ export async function checkApproval(config, approval, metadata) {
     configHash: configHash(config),
     baselineSha: metadata.sha,
     executorHash: metadata.executorHash,
+    automationHash: metadata.automationHash,
     protocolHash: metadata.protocolHash,
   })) {
     if (approval[name] !== expected)
@@ -63,7 +76,7 @@ async function contentionSnapshot() {
   ]);
   return { epochMs: Date.now(), stat, pressure };
 }
-async function metadataFor(config) {
+async function metadataFor(config, environment) {
   const oha = await executable(config.tools.oha);
   const pidstat = await executable(config.tools.pidstat);
   const versions = {
@@ -101,6 +114,7 @@ async function metadataFor(config) {
     oha,
     pidstat,
     executorHash: await executorHash(),
+    automationHash: await automationHash(),
     protocolHash: sha256(
       await readFile(
         path.join(
@@ -120,12 +134,13 @@ async function metadataFor(config) {
     processStatus: await optional('/proc/self/status'),
     osRelease: await optional('/etc/os-release'),
     cpuInfo: await optional('/proc/cpuinfo'),
-    environment: config.environment ?? {
-      kind: 'LOCAL',
-      ami: null,
-      instanceType: null,
-      availabilityZone: null,
-    },
+    environment: environment ??
+      config.environment ?? {
+        kind: 'LOCAL',
+        ami: null,
+        instanceType: null,
+        availabilityZone: null,
+      },
     toolHashes: {
       node: sha256(await readFile(process.execPath)),
       oha: sha256(await readFile(oha)),
@@ -168,7 +183,14 @@ function loadArgs(config, item, seconds, baseUrl) {
 }
 export async function runEvaluation(
   config,
-  { mode = 'pilot', outputRoot, approval = null, signal, onCheckpoint } = {},
+  {
+    mode = 'pilot',
+    outputRoot,
+    approval = null,
+    signal,
+    onCheckpoint,
+    environment,
+  } = {},
 ) {
   validateConfig(config, mode);
   if (process.platform !== 'linux')
@@ -262,7 +284,7 @@ export async function runEvaluation(
   };
   try {
     check();
-    const metadata = await metadataFor(config);
+    const metadata = await metadataFor(config, environment);
     await json(path.join(directory, 'metadata.json'), metadata);
     if (mode === 'collect') await checkApproval(config, approval, metadata);
     await generateReport(directory);
@@ -484,11 +506,36 @@ export async function runEvaluation(
         path.join(directory, 'summary.md'),
         `# E3 report failed\n\nRun: ${id}\n\nState: FAILED\n\n${run.reason}\n\nRaw files are retained. Metrics could not be validated; no successful result is asserted.\n`,
       );
+      const fallback = [];
+      for (const item of plan) {
+        let recorded = null;
+        try {
+          recorded = await readJson(
+            path.join(directory, 'executions', item.id, 'execution.json'),
+          );
+        } catch (readError) {
+          if (readError.code !== 'ENOENT') recorded = { state: 'UNREADABLE' };
+        }
+        fallback.push({
+          id: item.id,
+          state: recorded ? 'INVALID' : 'NOT_RUN',
+          recordedState: recorded?.state ?? 'NOT_RUN',
+        });
+      }
+      const fallbackCounts = {
+        planned: plan.length,
+        valid: 0,
+        invalid: fallback.filter((row) => row.state === 'INVALID').length,
+        notRun: fallback.filter((row) => row.state === 'NOT_RUN').length,
+      };
       await writeFile(
         path.join(directory, 'summary.csv'),
-        'id,state,reason\n' +
-          plan
-            .map((item) => `"${item.id}","UNVERIFIED","REPORT_FAILURE"`)
+        'id,state,recordedState,reason\n' +
+          fallback
+            .map(
+              (row) =>
+                `"${row.id}","${row.state}","${row.recordedState}","REPORT_FAILURE"`,
+            )
             .join('\n') +
           '\n',
       );
@@ -496,6 +543,7 @@ export async function runEvaluation(
         schemaVersion: 1,
         run,
         reportError: error.message,
+        counts: fallbackCounts,
         files: (await inventory(directory)).filter(
           (file) => !['manifest.json', 'terminal.json'].includes(file.path),
         ),

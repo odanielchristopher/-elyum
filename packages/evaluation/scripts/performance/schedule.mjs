@@ -132,16 +132,20 @@ export function validateConfig(config, mode) {
       config.warmupSeconds !== 30 ||
       config.measureSeconds !== 60 ||
       Object.keys(config.concurrency).length !== 3 ||
-      config.concurrency.B1?.length !== 2 ||
-      config.concurrency.B2?.length !== 2 ||
-      config.concurrency.B3?.length !== 1
+      JSON.stringify(config.concurrency.B1) !== '[1,4]' ||
+      JSON.stringify(config.concurrency.B2) !== '[1,4]' ||
+      JSON.stringify(config.concurrency.B3) !== '[1]'
     )
       throw new Error(
         'Official collection requires the fixed 200-execution design',
       );
     if (
       !Number.isFinite(config.containment?.maxStealPercent) ||
-      !Number.isFinite(config.containment?.maxCpuPressurePercent)
+      (!Number.isFinite(config.containment?.maxCpuPressurePercent) &&
+        !(
+          config.containment?.maxCpuPressurePercent === null &&
+          config.cpuPressureObservationOnly === true
+        ))
     )
       throw new Error(
         'Official containment criteria must be defined by the pilot',

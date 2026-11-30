@@ -56,6 +56,17 @@ class LaunchContract(unittest.TestCase):
     def test_rendered_benchmark_uses_same_production_contract(self):
         result = self.probe(render_script(SPEC, 'benchmark'))
         self.assertEqual(result['state'], 'SUCCEEDED')
+    def test_official_bootstrap_serialization_reserves_full_collection_deadlines(self):
+        spec=json.loads((HERE.parents[1] / 'benchmarks/aws-official.json').read_text()) | SPEC
+        script=render_script(spec, 'benchmark')
+        self.assertIn('--on-active=34200s', script)
+        self.assertIn('RuntimeMaxSec=31500s', script)
+        self.assertIn('snap refresh --hold=36000s', script)
+        self.assertNotIn('__LOCAL_LIMIT', script)
+        result=self.probe(script)
+        self.assertEqual(result['state'], 'SUCCEEDED')
+        self.assertEqual(result['expectedBytes'], len(script.encode()))
+
     def test_failed_wire_gate_prevents_run_instances(self):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, 'pilot-spec.json').write_text(json.dumps(SPEC))

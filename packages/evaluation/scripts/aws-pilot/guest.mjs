@@ -73,6 +73,8 @@ export async function runCampaign(spec, directory, dependencies = {}) {
     ...dependencies,
   };
   await mkdir(directory, { recursive: true });
+  const mode = spec.mode ?? 'pilot';
+  const official = mode === 'collect';
   const base = { bucket: spec.bucket, prefix: spec.prefix };
   const results = [];
   const startedAt = new Date().toISOString();
@@ -120,19 +122,33 @@ export async function runCampaign(spec, directory, dependencies = {}) {
       JSON.stringify({ deniedAsExpected }),
     );
     for (const phase of spec.phases) {
-      const config = {
-        ...phase.config,
-        environment: spec.environment,
-        affinity: {
-          server: affinity.server,
-          generator:
-            phase.name === 'generator-sensitivity'
-              ? affinity.expandedGenerator
-              : affinity.generator,
-        },
-      };
+      const config = official
+        ? phase.config
+        : {
+            ...phase.config,
+            environment: spec.environment,
+            affinity: {
+              server: affinity.server,
+              generator:
+                phase.name === 'generator-sensitivity'
+                  ? affinity.expandedGenerator
+                  : affinity.generator,
+            },
+          };
+      if (
+        official &&
+        (config.affinity?.server !== affinity.server ||
+          config.affinity?.generator !== affinity.generator ||
+          JSON.stringify(spec.expectedGuestCores) !==
+            JSON.stringify(affinity.guestCores))
+      )
+        throw new Error(
+          'INCONCLUSIVE_TOPOLOGY: reviewed CPU affinity differs from guest topology',
+        );
       const result = await api.runEvaluation(config, {
-        mode: 'pilot',
+        mode,
+        approval: spec.approval ?? null,
+        environment: spec.environment,
         outputRoot: path.join(directory, phase.name),
         onCheckpoint: async (event) => {
           process.stdout.write(
@@ -168,14 +184,16 @@ export async function runCampaign(spec, directory, dependencies = {}) {
   }
   const endedAt = new Date().toISOString();
   const lines = [
-    `# Elyum AWS pilot ${spec.id}`,
+    `# Elyum AWS ${mode} ${spec.id}`,
     '',
     `State: ${state}`,
     `Reason: ${reason ?? 'none'}`,
     `Started: ${startedAt}; ended: ${endedAt}`,
     `Code SHA: ${spec.codeSha}`,
     '',
-    'Exploratory pilot only. No final concurrency selection or TCC conclusion.',
+    official
+      ? 'Official collection; descriptive paired analysis under the separately reviewed protocol.'
+      : 'Exploratory pilot only. No final concurrency selection or TCC conclusion.',
     'Control bodies/headers verified before and after load; during load oha observes status and transport errors only.',
     '',
     '| Phase | Scenario | Treatment | Concurrency | State | RPS | Expected | Unexpected status | Transport | CPU % | RSS median/max KiB | Generator mean/peak % | Steal % | PSI % |',
@@ -254,6 +272,12 @@ export async function runCampaign(spec, directory, dependencies = {}) {
     codeSha: spec.codeSha,
     planned: spec.plannedExecutions,
     completedValid: completed,
+    counts: {
+      planned: spec.plannedExecutions,
+      valid: table.filter((row) => row.state === 'VALID').length,
+      invalid: table.filter((row) => row.state === 'INVALID').length,
+      notRun: table.filter((row) => row.state === 'NOT_RUN').length,
+    },
     results,
     environment: spec.environment,
     delivery: 'PENDING',
@@ -262,7 +286,7 @@ export async function runCampaign(spec, directory, dependencies = {}) {
   };
   lines.push(
     '',
-    `Valid executions: ${completed}/${spec.plannedExecutions}.`,
+    `Planned execution states: ${JSON.stringify(summary.counts)}.`,
     '',
     'All phase CSVs and raw archives are preserved under phases/. No replacement of failed attempts. Frequencies are contextual; CPU steal and PSI are observations under the pilot criteria, applied symmetrically.',
     '',

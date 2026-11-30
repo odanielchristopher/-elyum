@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AWS CLI control plane for one pilot campaign. Never invokes official collection."""
+"""AWS campaign control plane. Official mode requires a matching human review record."""
 import argparse
 import base64
 import datetime as dt
@@ -47,6 +47,17 @@ class Control:
             self.state.setdefault(field, value)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.cli = AuditedCli(self.directory / 'operations.jsonl', profile=self.spec.get('controllerProfile', 'default'))
+
+    def check_official(self):
+        if self.spec.get('mode', 'pilot') != 'collect': return
+        reviewed = self.directory / 'reviewed-campaign.json'
+        approval = self.directory / 'approval.json'
+        review = json.loads(subprocess.check_output(['node', str(HERE.parent / 'performance/review.mjs'), '--campaign', str(reviewed), '--approval', str(approval)], cwd=ROOT, text=True))
+        if review['sha'] != self.spec['codeSha']: raise RuntimeError('Official code SHA changed after preparation')
+        original = json.loads(reviewed.read_text())
+        for field in original:
+            if self.spec.get(field) != original[field]: raise RuntimeError('Prepared official configuration changed: ' + field)
+        if self.spec.get('approval') != json.loads(approval.read_text()): raise RuntimeError('Prepared human review record changed')
 
     def record(self):
         save(self.file, self.state)
@@ -101,9 +112,9 @@ class Control:
         self.aws('s3api', 'put-bucket-policy', '--bucket', bucket, '--policy', self.document('bucket-policy.json', tls))
         self.put_json('campaign.json', {'id': spec['id'], 'state': 'INCOMPLETE', 'reason': 'Preparation in progress', 'planned': spec['plannedExecutions'], 'at': now()})
         initial = self.directory / 'summary-initial.md'
-        initial.write_text('# Elyum AWS pilot\n\nState: INCOMPLETE\n\nPreparation in progress. Planned executions: ' + str(spec['plannedExecutions']) + '. No official collection.\n')
+        initial.write_text('# Elyum AWS pilot\n\nState: INCOMPLETE\n\nPreparation in progress. Planned executions: ' + str(spec['plannedExecutions']) + '. Mode: ' + spec.get('mode', 'pilot') + '.\n')
         self.upload(initial, spec['prefix'] + '/summary.md')
-        for filename in ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl'] + (['controller-inhibitor.json'] if spec.get('controllerProtection', {}).get('required') else []):
+        for filename in (['approval.json', 'reviewed-campaign.json'] if spec.get('mode') == 'collect' else []) + ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl'] + (['controller-inhibitor.json'] if spec.get('controllerProtection', {}).get('required') else []):
             self.upload(self.directory / filename, spec['prefix'] + '/inputs/' + filename)
         self.upload(Path(spec['bundle']), spec['prefix'] + '/inputs/source.tar.gz')
         for file in sorted((self.directory / 'launch-preflight').iterdir()): self.upload(file, spec['prefix'] + '/inputs/launch-preflight/' + file.name)
@@ -193,7 +204,7 @@ class Control:
         return instance
 
     def wait(self, entry):
-        end = dt.datetime.fromisoformat(entry['deadlineAt']) + dt.timedelta(minutes=10)
+        end = dt.datetime.fromisoformat(entry['deadlineAt']) + dt.timedelta(seconds=self.spec.get("controllerGraceSeconds", 600))
         while dt.datetime.now(dt.timezone.utc) < end:
             instance = self.observe(entry)
             print(json.dumps({'event': 'status', 'at': now(), 'kind': entry['kind'], 'state': instance['State']['Name']}), flush=True)
@@ -295,6 +306,7 @@ class Control:
         self.record()
 
     def run(self):
+        self.check_official()
         if self.state['state'] != 'PREPARED': raise RuntimeError('Campaign cannot be resumed or restarted; inspect or clean it instead')
         if self.spec.get('controllerProtection', {}).get('required'):
             from monitored import verify_inhibitor
@@ -374,7 +386,7 @@ class Control:
             print(json.dumps(self.state), flush=True)
 
 
-def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=None):
+def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=None, campaign_config=None, approval_file=None):
     directory = Path(directory).resolve()
     if (directory / 'resources.json').exists() or (directory / 'pilot-spec.json').exists():
         raise RuntimeError('Campaign already prepared; do not replace or restart it')
@@ -383,7 +395,15 @@ def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=
     untracked = set(subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '--others', '--exclude-standard'], text=True).splitlines())
     if untracked != set(untracked_evidence):
         raise RuntimeError('Untracked evidence must be explicitly excluded and hashed: ' + str(sorted(untracked)))
+    template_file = Path(campaign_config).resolve() if campaign_config else ROOT / 'packages/evaluation/benchmarks/aws-pilot.json'
+    template = json.loads(template_file.read_text())
+    if template.get('mode') == 'collect':
+        if not approval_file: raise RuntimeError('Official preparation requires a separately supplied human approval record')
+        subprocess.run(['node', str(HERE.parent / 'performance/review.mjs'), '--campaign', str(template_file), '--approval', str(Path(approval_file).resolve())], cwd=ROOT, check=True)
     directory.mkdir(parents=True, exist_ok=True)
+    if template.get('mode') == 'collect':
+        save(directory / 'reviewed-campaign.json', template)
+        save(directory / 'approval.json', json.loads(Path(approval_file).read_text()))
     if preflight_file is None:
         subprocess.run([sys.executable, str(HERE / 'preflight.py')], check=True)
         preflight_file = ROOT / 'packages/evaluation/results/aws/preflight/preflight.json'
@@ -401,17 +421,21 @@ def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != expected: raise RuntimeError('S3 preflight code changed: ' + name)
     save(directory / 's3-preflight.json', s3_result)
     (directory / 's3-preflight-audit.jsonl').write_bytes((Path(s3_preflight).parent / 'aws-http.jsonl').read_bytes())
-    spec = json.loads((ROOT / 'packages/evaluation/benchmarks/aws-pilot.json').read_text())
+    if template.get('mode') == 'collect' and template['assets'] != preflight['assets']: raise RuntimeError('Pinned download hashes changed; review assets before official preparation')
+    spec = template
+    if spec.get('mode') == 'collect': spec['approval'] = json.loads(Path(approval_file).read_text())
     spec.update({'id': directory.name, 'account': preflight['identity']['Account'], 'assets': preflight['assets'], 'codeSha': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()})
-    if not spec['id'].startswith('e3p-') or len(spec['id']) > 40: raise RuntimeError('Use a short e3p- campaign identifier')
+    if not spec['id'].startswith('e3f-' if spec.get('mode') == 'collect' else 'e3p-') or len(spec['id']) > 40: raise RuntimeError('Use a short e3p- pilot or e3f- official campaign identifier')
     spec['bucket'] = f'elyum-e3-{spec["account"]}-{spec["id"]}'
-    spec['prefix'] = 'pilot/' + spec['id']
+    spec['prefix'] = ('final/' if spec.get('mode') == 'collect' else 'pilot/') + spec['id']
     bundle = directory / 'source.tar.gz'
     with tempfile.TemporaryDirectory(prefix='elyum-source-') as temporary:
         snapshot = Path(temporary) / 'checkout'
         subprocess.run(['git', 'init', '-q', str(snapshot)], check=True)
         subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', '--no-tags', str(ROOT), 'HEAD'], check=True)
         subprocess.run(['git', '-C', str(snapshot), 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
+        if spec.get('mode') == 'collect':
+            subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', str(ROOT), 'refs/tags/evaluation-baseline-v1:refs/tags/evaluation-baseline-v1'], check=True)
         with tarfile.open(bundle, 'w:gz') as archive: archive.add(snapshot, arcname='.')
     spec['s3Preflight'] = {k: s3_result[k] for k in ['id', 'state', 'endedAt', 'implementationHashes']}
     spec['controllerProfile'] = preflight.get('profile', 'default')
@@ -434,10 +458,12 @@ def main():
     parser.add_argument('--directory', required=True)
     parser.add_argument('--preflight')
     parser.add_argument('--s3-preflight')
+    parser.add_argument('--campaign-config')
+    parser.add_argument('--approval')
     parser.add_argument('--untracked-evidence', action='append', default=[])
     args = parser.parse_args()
     if args.action == 'prepare':
-        prepare(args.directory, args.preflight, args.untracked_evidence, args.s3_preflight)
+        prepare(args.directory, args.preflight, args.untracked_evidence, args.s3_preflight, args.campaign_config, args.approval)
         return 0
     control = Control(args.directory)
     def interrupted(signum, frame): raise ControllerInterrupted('Controller interrupted by signal ' + str(signum))

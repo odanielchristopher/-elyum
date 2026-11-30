@@ -46,7 +46,7 @@ const config = {
   measureSeconds: 60,
   timeoutSeconds: 2,
   maxDurationSeconds: 36000,
-  concurrency: { B1: [1, 8], B2: [1, 8], B3: [1] },
+  concurrency: { B1: [1, 4], B2: [1, 4], B3: [1] },
   generatorCpuCapacity: 1,
   maxGeneratorCpuPercent: 90,
   containment: { maxStealPercent: 1, maxCpuPressurePercent: 20 },
@@ -158,6 +158,7 @@ describe('E3 execution design', () => {
           reviewedBy: 'reviewer',
           reviewedAt: '2026-11-27',
           pilotRunId: 'pilot-test',
+          automationHash: 'test-only',
         },
         {},
       ),
@@ -565,5 +566,175 @@ describe('E3 monotonic sampling window', () => {
     expect(() =>
       validateMetrics(metrics(), short, { ...timing, endedEpochMs: 1004552 }),
     ).toThrow('boundaries');
+  });
+});
+
+describe('Reviewed official execution package', () => {
+  const load = async () =>
+    JSON.parse(
+      await readFile(
+        new URL('../../benchmarks/aws-official.json', import.meta.url),
+        'utf8',
+      ),
+    );
+  it('should retain exactly 200 positions and balance each pair and host order five times each', async () => {
+    const spec = await load();
+    const cfg = spec.phases[0].config;
+    expect(() => validateConfig(cfg, 'collect')).not.toThrow();
+    const plan = buildPlan(cfg);
+    expect(plan).toHaveLength(200);
+    expect(new Set(plan.map((r) => r.id)).size).toBe(200);
+    for (const [scenario, levels] of Object.entries(cfg.concurrency)) {
+      for (const concurrency of levels) {
+        const rows = plan.filter(
+          (r) => r.scenario === scenario && r.concurrency === concurrency,
+        );
+        for (const t of ['EF', 'FN', 'EE', 'EN'])
+          expect(rows.filter((r) => r.treatment === t)).toHaveLength(10);
+        const blocks = Array.from({ length: 10 }, (_, i) =>
+          rows.slice(i * 4, i * 4 + 4),
+        );
+        expect(
+          blocks.filter((b) => b[0].pairId.endsWith('fastify')),
+        ).toHaveLength(5);
+        for (const [a, b] of [
+          ['EF', 'FN'],
+          ['EE', 'EN'],
+        ]) {
+          expect(
+            blocks.filter(
+              (r) =>
+                r.findIndex((x) => x.treatment === a) <
+                r.findIndex((x) => x.treatment === b),
+            ),
+          ).toHaveLength(5);
+          for (const block of blocks)
+            expect(
+              Math.abs(
+                block.findIndex((x) => x.treatment === a) -
+                  block.findIndex((x) => x.treatment === b),
+              ),
+            ).toBe(1);
+        }
+      }
+    }
+    expect(() =>
+      validateConfig(
+        { ...cfg, concurrency: { ...cfg.concurrency, B1: [1, 64] } },
+        'collect',
+      ),
+    ).toThrow('200-execution');
+    expect(() =>
+      validateConfig({ ...cfg, cpuPressureObservationOnly: false }, 'collect'),
+    ).toThrow('pilot');
+  });
+  it('should preserve all 200 rows after a failed attempt without substituting another execution', async () => {
+    const spec = await load();
+    const cfg = spec.phases[0].config;
+    const plan = buildPlan(cfg);
+    const out = await directory();
+    const { mkdir } = await import('node:fs/promises');
+    await json(path.join(out, 'config.json'), cfg);
+    await json(path.join(out, 'plan.json'), plan);
+    await json(path.join(out, 'run.json'), {
+      id: 'fixture-not-official-data',
+      mode: 'test',
+      state: 'FAILED',
+    });
+    const attempt = path.join(out, 'executions', plan[0].id);
+    await mkdir(attempt, { recursive: true });
+    await json(path.join(attempt, 'execution.json'), {
+      ...plan[0],
+      state: 'INVALID',
+      reason: 'Simulated tool failure',
+    });
+    const first = await generateReport(out);
+    expect(first.counts).toEqual({
+      planned: 200,
+      valid: 0,
+      invalid: 1,
+      notRun: 199,
+    });
+    expect(
+      first.pairedEffects.filter((p) => p.state === 'INCOMPLETE'),
+    ).toHaveLength(100);
+    const csv = await readFile(path.join(out, 'summary.csv'), 'utf8');
+    expect(csv.trim().split('\n')).toHaveLength(201);
+    await generateReport(out);
+    expect(await readFile(path.join(out, 'summary.csv'), 'utf8')).toBe(csv);
+  });
+  it('should keep 200 explicit states even when report publication encounters malformed inputs', async () => {
+    const cfg = (await load()).phases[0].config;
+    const outputRoot = await directory();
+    const result = await runEvaluation(
+      {
+        ...cfg,
+        versions: {},
+        tools: { oha: process.execPath, pidstat: 'pidstat' },
+      },
+      {
+        mode: 'pilot',
+        outputRoot,
+        onCheckpoint: async (event) => {
+          if (event.phase === 'READY') {
+            await writeFile(
+              path.join(event.directory, 'config.json'),
+              '{broken',
+            );
+            throw new Error('TEST_ONLY: simulated report input corruption');
+          }
+        },
+      },
+    );
+    expect(result.state).toBe('FAILED');
+    expect(result.reason).toContain('Report failure');
+    const manifest = await readJson(
+      path.join(result.directory, 'manifest.json'),
+    );
+    expect(manifest.counts).toEqual({
+      planned: 200,
+      valid: 0,
+      invalid: 0,
+      notRun: 200,
+    });
+    const csv = await readFile(
+      path.join(result.directory, 'summary.csv'),
+      'utf8',
+    );
+    expect(csv.trim().split('\n')).toHaveLength(201);
+    expect(csv).not.toContain('UNVERIFIED');
+  });
+  it('should require a matching review of the automation in addition to the measured code and protocol', async () => {
+    const cfg = (await load()).phases[0].config;
+    const metadata = {
+      sha: 'test-sha',
+      baselineTagSha: 'test-sha',
+      dirty: false,
+      executorHash: 'exec',
+      automationHash: 'automation',
+      protocolHash: 'protocol',
+    };
+    const { configHash } = await import('../../scripts/performance/runner.mjs');
+    const approval = {
+      approved: true,
+      reviewedBy: 'TEST_FIXTURE_ONLY',
+      reviewedAt: 'TEST_ONLY',
+      pilotRunId: cfg.pilotRunId,
+      baselineTag: 'evaluation-baseline-v1',
+      baselineSha: metadata.sha,
+      configHash: configHash(cfg),
+      executorHash: 'exec',
+      automationHash: 'automation',
+      protocolHash: 'protocol',
+    };
+    await expect(
+      checkApproval(cfg, approval, metadata),
+    ).resolves.toBeUndefined();
+    await expect(
+      checkApproval(cfg, { ...approval, automationHash: 'changed' }, metadata),
+    ).rejects.toThrow('automationHash');
+    await expect(
+      checkApproval(cfg, { ...approval, pilotRunId: 'e3p-other' }, metadata),
+    ).rejects.toThrow('Human review');
   });
 });
