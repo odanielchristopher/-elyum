@@ -1,0 +1,58 @@
+{
+  "awsOperations": false,
+  "test": "REAL_USER_SERVICE_AND_PTY_SESSION_HANGUP",
+  "initialLinger": false,
+  "launchSessionPid": 114079,
+  "launcherKilledWith": "SIGHUP",
+  "heartbeatContinuedAfterSessionClosed": true,
+  "detachedServiceBefore": {
+    "Restart": "no",
+    "TimeoutStopUSec": "15min",
+    "RuntimeMaxUSec": "12h",
+    "MainPID": "114082",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "Slice": "background.slice",
+    "ControlGroup": "/user.slice/user-1000.slice/user@1000.service/background.slice/elyum-e3-controller-3a257de002bbe77c.service",
+    "KillMode": "mixed",
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "running",
+    "InvocationID": "7e15032abc5e44a2bc75670475d647df"
+  },
+  "localTerminal": {
+    "state": "SUCCEEDED",
+    "startedAt": "2026-11-30T16:37:12.236360+00:00",
+    "pid": 114082,
+    "sessionId": 114082,
+    "unit": "elyum-e3-controller-3a257de002bbe77c.service",
+    "probe": true,
+    "automaticRestart": false,
+    "heartbeatAt": "2026-11-30T16:37:22.296423+00:00",
+    "controllerPid": 114086,
+    "controllerExitCode": 0,
+    "endedAt": "2026-11-30T16:37:22.497373+00:00"
+  },
+  "serviceAfter": {
+    "Restart": "no",
+    "TimeoutStopUSec": "1min 30s",
+    "RuntimeMaxUSec": "infinity",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "Slice": "",
+    "ControlGroup": "",
+    "KillMode": "control-group",
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "InvocationID": ""
+  },
+  "inhibitorReleased": true,
+  "state": "SUCCEEDED",
+  "finalLinger": false,
+  "implementationHashes": {
+    "persistent.py": "57a9ca66ed0dc77497f19c774213fb944d17361cd58a6b04193c91c5ee7a0bc2",
+    "monitored.py": "d4679ccf71c57c218116d3470bf61733df12fd88057672f45af7c563ae125761"
+  }
+}

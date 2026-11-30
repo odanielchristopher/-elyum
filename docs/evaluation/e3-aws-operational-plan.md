@@ -33,7 +33,10 @@ consulta e limpeza. Não usar planos históricos de piloto para iniciar coleta.
   shutdown/terminate. Scheduler externo é caminho independente; controlador
   verifica término/limpeza idempotente mesmo sem publicação completa. Sem prometer
   sobrevivência do volume apagado ou terminal completo em indisponibilidade S3.
-- monitored.py mantém inibidor temporário sleep/idle/tampa do controlador, com
+- persistent.py executa o controlador em serviço local do usuário com Linger
+  verificado, Restart=no e limite12h+15min; não há supervisor adicional na AWS.
+  A configuração local e o serviço real só serão ativados no início autorizado.
+  monitored.py mantém inibidor temporário sleep/idle/tampa do controlador, com
   prova antes de AWS e liberação ao sair. Não substitui Scheduler. Lambda
   reconciliadora/alarmes adicionais seguem opcionais, sem implantação nesta etapa.
 
@@ -51,3 +54,5 @@ O [plano operacional anterior](./history/e3-aws-operational-plan-2026-11-28.md)
 e os planos/relatórios de piloto permanecem como histórico operacional. A v0.2
 é histórica; a [v0.3 proposta](./evaluation-protocol-v0.3-draft.md) substitui suas
 instruções de E3 apenas após revisão, sem atribuir aprovação ao autor.
+
+Detalhes de sessão, provas e restauração local no [plano de persistência](./e3-local-persistent-controller-2026-11-30.md). A revisão usa evaluation-baseline-v2 sem mover V1; hashes atuais no pacote persistent. Protocolo continua sem aprovação.

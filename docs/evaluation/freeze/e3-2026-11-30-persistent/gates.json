@@ -1,0 +1,56 @@
+{
+  "artifactRole": "LOCAL_PERSISTENCE_GATES_NOT_APPROVAL",
+  "codeCommit": "ed596eb8876b29dd1f90dbb8384c2b6dccf18c36",
+  "vitest": 700,
+  "evaluationVitest": 407,
+  "focused": 42,
+  "pythonPersistent": 13,
+  "pythonLifecycle": 20,
+  "pythonS3": 18,
+  "nativeCli": 8,
+  "awsOperationsPerformed": false,
+  "officialCollectionExecuted": false,
+  "runtimeServiceActivated": false,
+  "logs": [
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/ci-lint-final.log",
+      "bytes": 2846,
+      "sha256": "6b2fbe4f53a7469d07fde34ee7ec905f6f3d6c558f5c500c02b8f6d8700c985e"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/ci-lint.log",
+      "bytes": 1794,
+      "sha256": "9129bc9017928670add89d0fe4e413cdf5cdbc11ca7c502da3d0acd23d3bb967"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/focused-final.log",
+      "bytes": 833,
+      "sha256": "034be900ef815e990fd698ddd396bdd397b6e87538e4390c3aef3c5300801273"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/focused.log",
+      "bytes": 833,
+      "sha256": "dc32763758accee7464bc442de3aa757930f777899fb5820cd3669d8cfa4a8bd"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/origins.log",
+      "bytes": 211,
+      "sha256": "8022be50d33c78869828b12f43630bce16ed798fb7c920c09997477a9f89a4e9"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/test-ci.log",
+      "bytes": 20944,
+      "sha256": "5a4c0b8afcf472c8ef120a3f2124618543b5bdc118cd4637cd3b6d79ad1853a8"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/typecheck-ts6.log",
+      "bytes": 244,
+      "sha256": "db43e7d126e4a1e90fbcf98acddc8fdd54c750f8dccc11523245d22badf9b517"
+    },
+    {
+      "path": "packages/evaluation/results/persistent-controller-20261130/gates/typecheck.log",
+      "bytes": 1022,
+      "sha256": "6d8dc3385c2fa05452e76c738dbdaabc9131c53b45e91ff1df868b167345595f"
+    }
+  ]
+}

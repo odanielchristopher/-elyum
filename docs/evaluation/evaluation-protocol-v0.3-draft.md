@@ -46,6 +46,17 @@ seu SHA é resolvido no recibo de congelamento e no relatório de entrega, evita
 a autorreferência de gravar o SHA de um commit em seu próprio conteúdo.
 A v0.2 é histórica; esta v0.3 é a proposta aplicável à futura E3, sujeita à revisão.
 
+### Adendo operacional proposto — persistência local, 30/11/2026
+
+A execução E3 proposta passa a usar `evaluation-baseline-v2`, sem mover a V1.
+As aplicações medidas e a matriz permanecem iguais; muda o controlador e sua
+proveniência. Ele roda como serviço systemd local do usuário, com Linger verificado,
+sem restart automático e sem depender da conversa/terminal; nenhuma infraestrutura
+AWS adicional. O [plano local](./e3-local-persistent-controller-2026-11-30.md)
+define ativação futura, probes de sessão/stop/prazo e restauração de configurações.
+O inibidor e o Scheduler permanecem independentes. Esta alteração exige nova
+revisão/hashes e não atribui aprovação ou congelamento ao autor.
+
 ## 1. Perguntas de pesquisa
 
 - **RQ1 — Modificabilidade:** como o Elyum afeta tamanho e propagação de
@@ -85,7 +96,7 @@ Antes da coleta:
 2. executar gates completos;
 3. registrar ambiente e versões;
 4. validar scripts em dados descartáveis;
-5. criar `evaluation-baseline-v1`;
+5. preservar `evaluation-baseline-v1` como baseline funcional e registrar a referência de execução E3 `evaluation-baseline-v2` após os gates;
 6. registrar tag e SHA no recibo técnico do pacote referido por este protocolo.
 
 Correções posteriores não podem ser silenciosas. Uma nova baseline invalida ou

@@ -1,0 +1,20 @@
+{
+  "test": "SYSTEMD_RUNTIME_BOUND_USING_SHARED_SERVICE_CONSTRUCTION",
+  "probeOnly": true,
+  "awsOperations": false,
+  "initialLinger": false,
+  "observed": {
+    "signal": 15,
+    "reason": "SYSTEMD_RUNTIME_BOUND"
+  },
+  "processStopped": true,
+  "shortenedProbeRuntimeSeconds": 2,
+  "shortenedProbeStopTimeoutSeconds": 5,
+  "productionRuntimeSeconds": 43200,
+  "state": "SUCCEEDED",
+  "finalLinger": false,
+  "implementationHashes": {
+    "persistent.py": "57a9ca66ed0dc77497f19c774213fb944d17361cd58a6b04193c91c5ee7a0bc2",
+    "monitored.py": "d4679ccf71c57c218116d3470bf61733df12fd88057672f45af7c563ae125761"
+  }
+}

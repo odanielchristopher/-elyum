@@ -8,6 +8,7 @@ preservados como histórico. A decisão do autor sobre cargas não aprova o prot
 
 ## Fonte exata e escopo
 
+- [Validação da persistência local](./reports/e3-persistent-controller-validation-2026-11-30.md) e [inventário atual](./freeze/e3-2026-11-30-persistent/README.md).
 - Configuração única: [aws-official.json](../../packages/evaluation/benchmarks/aws-official.json).
   A única fase é `official`, modo `collect`; nenhum caminho oficial usa o perfil piloto.
 - [Matriz JSON](./freeze/e3-2026-11-30/matrix.json),
@@ -15,10 +16,10 @@ preservados como histórico. A decisão do autor sobre cargas não aprova o prot
 - [Versões/assets](./freeze/e3-2026-11-30/toolchain.json),
   [evidência do piloto](./freeze/e3-2026-11-30/pilot-evidence.json),
   [consultas AWS somente leitura](./freeze/e3-2026-11-30/aws-readiness.json).
-- O recibo técnico `packages/evaluation/results/readiness-20261130/freeze-receipt.json`
+- O recibo técnico `packages/evaluation/results/persistent-controller-20261130/freeze-receipt.json`
   registra SHA final, tag e hashes; é regenerável com `review.mjs`, sem iniciar
   aplicações, geradores ou chamadas AWS. Não contém campo de aprovação.
-- `evaluation-baseline-v1` deve resolver ao HEAD do checkout de execução. O recibo
+- `evaluation-baseline-v2` deve resolver ao HEAD do checkout de execução. O recibo
   posterior ao commit evita autorreferência do SHA. Nenhuma tag é movida/sobrescrita
   automaticamente. A tag técnica não autoriza medir nem altera M1–M3.
 
@@ -146,7 +147,10 @@ Scheduler só termina IDs exatos; trust por conta/schedule-group. Provisionador
 precisa das operações EC2/IAM/S3/Scheduler e PassRole restrito às roles previstas;
 a política ampla existente do operador não é apresentada como privilégio mínimo da VM.
 
-O controlador exige inibidor nativo temporário sleep/idle/tampa em modo block,
+O controlador exige [serviço local persistente](./e3-local-persistent-controller-2026-11-30.md)
+com Linger verificado, Restart=no e limite12h+15min, independente da sessão
+lançadora. Configure/start ficam para o início autorizado; nenhum recurso AWS
+extra será usado. Ele também exige inibidor nativo temporário sleep/idle/tampa em modo block,
 verificado antes de AWS. Sem alterar energia permanentemente; liberar ao sair.
 Scheduler externo permanece armado mesmo se computador/controlador parar.
 
@@ -202,7 +206,9 @@ python3 packages/evaluation/scripts/aws-pilot/pilotctl.py prepare \
   --preflight packages/evaluation/results/aws/preflight/preflight.json \
   --s3-preflight /caminho/prova-S3-recente/result.json \
   --untracked-evidence docs/evaluation/reports/campaign.json
-python3 packages/evaluation/scripts/aws-pilot/monitored.py \
+python3 packages/evaluation/scripts/aws-pilot/persistent.py configure \
+  --directory packages/evaluation/results/aws/e3f-YYYYMMDDtHHMMSSz
+python3 packages/evaluation/scripts/aws-pilot/persistent.py start \
   --directory packages/evaluation/results/aws/e3f-YYYYMMDDtHHMMSSz
 ```
 
@@ -213,7 +219,8 @@ de AWS, testa UserData, arma canário/Scheduler e só depois principal. Nenhum
 comando `perf:collect` foi executado nesta preparação; o guest futuro chamará
 runEvaluation em modo collect somente após todos os gates.
 
-4. **Acompanhar:** terminal do controlador ou `pilotctl.py status --directory ...`;
+4. **Acompanhar:** `persistent.py status --directory ...`, controller-service.log
+   e controller-local-state.json, sem depender de terminal/conversa;
    console EC2 por tag/Report e Scheduler pelo ID. Sem atividade invasiva na janela
    medida. Status não promete consultas AWS em tempo real: consultar console se necessário.
 5. **Ver resultados:** S3 → bucket `elyum-e3-<conta>-e3f-<id>` → final/<id>/;
@@ -228,3 +235,14 @@ runEvaluation em modo collect somente após todos os gates.
 **Parar para revisão.** Alterar código/config após este pacote invalida os hashes
 e exige nova revisão/proveniência. Não retomar um ID após alteração ou repetir uma
 medição inválida silenciosamente.
+
+## Revisão de persistência local — 30/11/2026
+
+A proposta atual requer o supervisor local descrito no documento de persistência.
+Não foi ativado controlador real nem criado recurso AWS. A tag V1 e o inventário
+freeze/e3-2026-11-30 são históricos e devem ser verificados no checkout V1. A nova
+referência de execução é evaluation-baseline-v2; recibos/hashes atuais ficam em
+freeze/e3-2026-11-30-persistent. A matriz e as aplicações são byte a byte iguais.
+Após confirmar término/limpeza, executar persistent.py deconfigure para restaurar
+Linger quando habilitado por esta execução. A configuração atual do computador
+foi restaurada a Linger=no depois dos probes; ativação real só antes da coleta.

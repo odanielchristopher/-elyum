@@ -520,3 +520,33 @@ preservados, sem afirmar autoria do download local. Bundle usa somente Git
 rastreado; exclusão explícita exige o hash histórico conhecido. Todos os dados de
 piloto continuam separados dos futuros finais. Pendentes revisão do autor,
 protocolo/registro humano reais e instrução separada de provisionamento/coleta.
+
+## 30/11/2026 — persistência local do controlador, antes de autorizar a coleta
+
+Autor pediu adicionar controlador independente da conversa, sem custo AWS anterior
+ao teste. IA implementou persistent.py como serviço transitório systemd do usuário,
+com Linger verificado, Restart=no, runtime12h/stop15min, logs/heartbeat/estado local,
+repasse de TERM e recusa de restart do mesmo diretório. Não foi criado controlador
+cloud nem feita chamada AWS. Ativação real fica para antes da execução autorizada.
+
+Commit de código ed596eb8876b29dd1f90dbb8384c2b6dccf18c36, com13 casos Python de
+persistência e novo gate de recusa de AWS fora do serviço. 700 Vitest/20 Node,
+20 ciclo de vida,18 S3,8 CLI nativo passaram (subcasos Python incluídos nos wrappers),
+tipos TS7/TS6, lint e proveniência;42 testes focados de performance/AWS passaram.
+Aplicações, lockfile, critérios de carga e matriz200 não mudaram.
+
+Provas nativas locais (sem SDK/CLI AWS remoto): SIGHUP encerrou sessão lançadora,
+serviço continuou e concluiu; stop registrou INCOMPLETE/encerrou processo/liberou
+inibidor; unidade com prazo reduzido comprovou RuntimeMax. Propriedades do serviço
+real12h foram verificadas; a prova curta de prazo substituiu o comando por processo
+inofensivo. Não foi encerrada a sessão gráfica nem reiniciado o computador.
+Linger=no foi restaurado em todos os probes. Tentativa de set-property em unidade
+já iniciada falhou e foi preservada, sem atribuir causa não registrada; outro ensaio
+com prazo curto desde a criação passou. Nenhuma falha de campanha foi retomada.
+
+V1 permanece em d796ffd81ef1e5806154a60a30abc647b75c7517. A proposta atual escolhe
+baseline-v2 e transporta a referência configurada no snapshot; a nova tag será
+criada depois dos gates, sem mover V1 ou declarar aprovação. Recibo final após
+commit em results/persistent-controller-20261130; provas/hashes atuais no diretório
+freeze/e3-2026-11-30-persistent. Não há arquivo de aprovação humana, recursos AWS
+novos ou dados oficiais. Revisão e instrução de início continuam pendentes.
