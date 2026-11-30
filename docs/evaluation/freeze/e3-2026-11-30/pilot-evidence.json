@@ -1,0 +1,202 @@
+{
+  "campaign": "e3p-20261128t030900z",
+  "state": "SUCCEEDED",
+  "codeSha": "a584ec9646959a0795c9d9c5dbb055f395c6d529",
+  "purpose": "PILOT_EVIDENCE_ONLY_NOT_OFFICIAL_RESULTS",
+  "s3Readback": [
+    {
+      "key": "pilot/e3p-20261128t030900z/review/summary.csv",
+      "versionId": "cP.7nGPe1feDo.Fw2xCQsiF9iBG48TkZ",
+      "bytes": 11283,
+      "sha256": "4758ab87a38046a7bc7ce0a0f0dbef1f5651c807ce934b58710b45fc06774fa9",
+      "localHistoricalCopyMatches": true
+    },
+    {
+      "key": "pilot/e3p-20261128t030900z/review/final-state.json",
+      "versionId": "zO9rlcVxGLNZ0dPYWKUwuqQX_BMgvwf7",
+      "bytes": 1302,
+      "sha256": "e818ca3eb7eaa96dec6e25c92642ef482a2c960d7929de687986e45256783241",
+      "localHistoricalCopyMatches": true
+    },
+    {
+      "key": "pilot/e3p-20261128t030900z/review/temporal-proof.json",
+      "versionId": "FYZeNECQJX8IdSGxucoF.Jikr3U1voSx",
+      "bytes": 19283,
+      "sha256": "93767439d45d6d3cd53c6cf0a812f9640bc2e3dfab47b06026fb487f0e89b5f1",
+      "localHistoricalCopyMatches": true
+    }
+  ],
+  "loadChoiceCpuObservations": [
+    {
+      "scenario": "B2",
+      "treatment": "EF",
+      "concurrency": "4",
+      "serverCpuPercent": "99.88366666666667",
+      "generatorCpuMaxPercent": "17"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "FN",
+      "concurrency": "4",
+      "serverCpuPercent": "99.86666666666666",
+      "generatorCpuMaxPercent": "19"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "EE",
+      "concurrency": "4",
+      "serverCpuPercent": "99.88333333333334",
+      "generatorCpuMaxPercent": "14"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "EN",
+      "concurrency": "4",
+      "serverCpuPercent": "99.83333333333333",
+      "generatorCpuMaxPercent": "20"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EN",
+      "concurrency": "1",
+      "serverCpuPercent": "87.38333333333334",
+      "generatorCpuMaxPercent": "31"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EE",
+      "concurrency": "1",
+      "serverCpuPercent": "89.56850000000001",
+      "generatorCpuMaxPercent": "20"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EF",
+      "concurrency": "1",
+      "serverCpuPercent": "79.51220338983052",
+      "generatorCpuMaxPercent": "34"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "FN",
+      "concurrency": "1",
+      "serverCpuPercent": "73",
+      "generatorCpuMaxPercent": "40"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EF",
+      "concurrency": "4",
+      "serverCpuPercent": "99.76666666666667",
+      "generatorCpuMaxPercent": "33"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "FN",
+      "concurrency": "4",
+      "serverCpuPercent": "99.56666666666666",
+      "generatorCpuMaxPercent": "50"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EE",
+      "concurrency": "4",
+      "serverCpuPercent": "99.85",
+      "generatorCpuMaxPercent": "20"
+    },
+    {
+      "scenario": "B1",
+      "treatment": "EN",
+      "concurrency": "4",
+      "serverCpuPercent": "99.78333333333333",
+      "generatorCpuMaxPercent": "31"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "EN",
+      "concurrency": "1",
+      "serverCpuPercent": "88.152",
+      "generatorCpuMaxPercent": "20"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "EE",
+      "concurrency": "1",
+      "serverCpuPercent": "91.9322033898305",
+      "generatorCpuMaxPercent": "17"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "EF",
+      "concurrency": "1",
+      "serverCpuPercent": "89.6",
+      "generatorCpuMaxPercent": "19"
+    },
+    {
+      "scenario": "B2",
+      "treatment": "FN",
+      "concurrency": "1",
+      "serverCpuPercent": "89.91525423728814",
+      "generatorCpuMaxPercent": "20"
+    }
+  ],
+  "regeneration": [
+    {
+      "phase": "main",
+      "file": "summary.md",
+      "sha256": "e56a3202a4e7a165b553c4e73d3516235159809719ecd20a01d6385c9bc65ee4",
+      "byteIdentical": true
+    },
+    {
+      "phase": "main",
+      "file": "summary.csv",
+      "sha256": "0eb21db5c05f26dbaf3b8c1c54993f941f311f14c931a07be92a3ecdaa7209d4",
+      "byteIdentical": true
+    },
+    {
+      "phase": "main",
+      "file": "manifest.json",
+      "sha256": "5bd8854de24de2d6f2902e9e793bff5cbea328f98195e99f585655847ead597f",
+      "byteIdentical": true
+    },
+    {
+      "phase": "main",
+      "file": "terminal.json",
+      "sha256": "7c7136949adede6febdf24041e4505abcbc719688cf03109046156b541db65a7",
+      "byteIdentical": true
+    },
+    {
+      "phase": "generator-sensitivity",
+      "file": "summary.md",
+      "sha256": "a1a3fb090b6c1e38b987f32c9b90fdc7988603ba7a87e6ca1cc7006de369c995",
+      "byteIdentical": true
+    },
+    {
+      "phase": "generator-sensitivity",
+      "file": "summary.csv",
+      "sha256": "2ef14a2f6cd87f441c694615bf59ebfcf162e15c7e0d03240bbb1aeda3ed5d17",
+      "byteIdentical": true
+    },
+    {
+      "phase": "generator-sensitivity",
+      "file": "manifest.json",
+      "sha256": "eba37008cbbb551f8c2954abff6626a21b4f03393db1b6562838c9c84930dd95",
+      "byteIdentical": true
+    },
+    {
+      "phase": "generator-sensitivity",
+      "file": "terminal.json",
+      "sha256": "2a985ba687372d753bb0438a140cd92bef7ea7e68321ad3ed69102bcb608b7b1",
+      "byteIdentical": true
+    }
+  ],
+  "temporalProofSha256": "93767439d45d6d3cd53c6cf0a812f9640bc2e3dfab47b06026fb487f0e89b5f1",
+  "externalControllerEvidence": {
+    "file": "docs/evaluation/reports/campaign.json",
+    "sha256": "25946056b2710bf2c3ba58cb0b8415bbac3448cb9626bb808b042f0ad7d132c7",
+    "originCampaign": "e3p-20261127t061407z",
+    "role": "PRE_PUBLICATION_FAILED_SNAPSHOT",
+    "excludedFromSnapshot": true
+  },
+  "selectionReason": "c1 smallest tested; c4 first tested level with server close to assigned CPU capacity in all treatments; no Elyum/native effect used for selection"
+}

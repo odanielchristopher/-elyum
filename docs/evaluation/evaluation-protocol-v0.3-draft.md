@@ -3,8 +3,8 @@
 ## Status
 
 - **Versão:** 0.3 (proposta para revisão)
-- **Data:** 27 de novembro de 2026
-- **Estado:** rascunho consolidado para revisão final do autor; revisão do orientador pendente
+- **Data:** 30 de novembro de 2026
+- **Estado:** proposta final para revisão do autor; não aprovada nem congelada; revisão do orientador pendente
 - **Objeto:** modificabilidade, portabilidade estrutural e overhead do Elyum
 - **Contrato funcional:** `evaluation-contracts-v2.md`
 - **Histórico:** as versões 0.1 e 0.2 permanecem preservadas; esta proposta revisa E3 e corrige o escopo de P1 e a política de IA conforme o registro abaixo
@@ -32,6 +32,20 @@ escopo, erro e autoria antes da coleta. Impacto: revisar o inventário de P1 e
 validar o executor, seus contadores e relatórios no piloto. A auditoria é um diagnóstico; este registro não atribui aprovação do protocolo
 ao autor. A proposta continua sem aprovação ou congelamento.
 
+### Revisão proposta de E3 — 30 de novembro de 2026
+
+Decisões de carga fornecidas pelo autor: B1/B2 em c=1 e c=4; B3 em c=1;
+dez repetições, 30/60 s, 200 posições. O piloto SUCCEEDED
+`e3p-20261128t030900z` fundamenta a preparação técnica, sem resultados oficiais.
+Campanhas FAILED permanecem exclusivamente como histórico operacional.
+A proposta anterior está [preservada](./history/evaluation-protocol-v0.3-draft-2026-11-28.md).
+Configuração, matriz e hashes de congelamento propostos constam no
+[pacote de execução](./e3-official-execution-plan-2026-11-30.md). A tag técnica
+`evaluation-baseline-v1`, se criada após os gates, não representa aprovação humana;
+seu SHA é resolvido no recibo de congelamento e no relatório de entrega, evitando
+a autorreferência de gravar o SHA de um commit em seu próprio conteúdo.
+A v0.2 é histórica; esta v0.3 é a proposta aplicável à futura E3, sujeita à revisão.
+
 ## 1. Perguntas de pesquisa
 
 - **RQ1 — Modificabilidade:** como o Elyum afeta tamanho e propagação de
@@ -46,11 +60,11 @@ portabilidade de aplicações em geral ou limite universal de overhead.
 
 ## 2. Estudos
 
-| Estudo | Tratamentos | Evidência |
-| --- | --- | --- |
-| E1 — mudanças M1–M3 | EF × FN | correção, churn, arquivos, componentes e propagação |
-| E2 — portabilidade P1 | EF→EE × FN→EN | preservação estrutural da aplicação de referência |
-| E3 — desempenho B1–B3 | EF×FN e EE×EN | throughput, latência, CPU, RSS e erros |
+| Estudo                | Tratamentos   | Evidência                                           |
+| --------------------- | ------------- | --------------------------------------------------- |
+| E1 — mudanças M1–M3   | EF × FN       | correção, churn, arquivos, componentes e propagação |
+| E2 — portabilidade P1 | EF→EE × FN→EN | preservação estrutural da aplicação de referência   |
+| E3 — desempenho B1–B3 | EF×FN e EE×EN | throughput, latência, CPU, RSS e erros              |
 
 As quatro aplicações são funcionalmente equivalentes no baseline e possuem
 produção independente. Artefatos compartilhados ficam fora das métricas.
@@ -72,7 +86,7 @@ Antes da coleta:
 3. registrar ambiente e versões;
 4. validar scripts em dados descartáveis;
 5. criar `evaluation-baseline-v1`;
-6. registrar tag e SHA neste protocolo.
+6. registrar tag e SHA no recibo técnico do pacote referido por este protocolo.
 
 Correções posteriores não podem ser silenciosas. Uma nova baseline invalida ou
 exige reexecução das coletas afetadas.
@@ -94,10 +108,10 @@ falha, nunca interpretada como mudança menor.
 Há um implementador: o autor. Serão seis patches:
 
 | Cenário | Primeiro | Segundo |
-| --- | --- | --- |
-| M1 | EF | FN |
-| M2 | FN | EF |
-| M3 | EF | FN |
+| ------- | -------- | ------- |
+| M1      | EF       | FN      |
+| M2      | FN       | EF      |
+| M3      | EF       | FN      |
 
 Aprendizado entre tratamentos é ameaça explícita. O tempo ativo é contextual,
 com início, pausa, retomada e fim registrados; não fundamenta generalizações de
@@ -196,11 +210,16 @@ os artefatos de baseline foram construídos com assistência de IA.
 O piloto registra AMI, zona de disponibilidade, tipo de instância, topologia de
 CPU, afinidade viável, frequência, RAM, kernel, sistema operacional, versões,
 sinais de contenção da VM e risco de saturação do gerador. Não se presume que
-vCPUs distintas correspondam a núcleos físicos independentes. A temperatura
-do notebook deixa de ser critério: não se dispõe de uma medida térmica física
-equivalente e confiável para a VM. Frequência, quando disponível, é apenas
-metadado contextual e não é critério obrigatório de invalidação. Os critérios de
-contenção serão definidos no piloto e aplicados simetricamente aos tratamentos.
+vCPUs distintas correspondam a núcleos físicos independentes. Não se usa critério térmico na VM: não se dispõe de medida física equivalente e confiável. Frequência, quando disponível, é apenas
+metadado contextual e não é critério obrigatório de invalidação. Os critérios propostos, iguais aos usados no piloto concluído, são steal >2% na
+janela de carga e CPU média ou pico amostrado do gerador >=95% da capacidade
+declarada de uma CPU (um worker). PSI de CPU é registrado, sem limiar de descarte:
+o piloto não identificou um limiar causal comum e o próprio trabalho gera pressão.
+Essa observação não comprova ausência de toda contenção. Os critérios são
+aplicados simetricamente; processo externo relevante identificado é desvio registrado.
+Afinidade proposta: servidor CPU0, gerador CPU1, um worker; validar grupos de core
+no guest e taskset. Divergência da topologia/afinidade revisada encerra a preparação,
+sem escolher outra configuração silenciosamente.
 
 ### 6.2 Piloto
 
@@ -209,13 +228,21 @@ Cada tentativa inicial usa:
 - 30 segundos de aquecimento descartado;
 - 60 segundos de medição;
 - concurrencies exploratórias suficientes para escolher duas cargas finais:
-  uma baixa e uma próxima da saturação estável;
+  uma baixa e uma próxima da capacidade da CPU atribuída;
 - verificação de que `oha` não é o gargalo;
 - definição de critérios observáveis de saturação e contenção da VM;
 - validação de scripts, respostas, CPU e RSS.
 
-Resultados do piloto não entram na análise. Concorrências, versões e critérios
-de invalidação são revisados e congelados antes da coleta.
+Resultados do piloto não entram na análise oficial. No piloto concluído, c=1 foi
+a menor concorrência avaliada; c=4 foi o primeiro nível testado em que o servidor
+ficou próximo da capacidade da CPU atribuída nos quatro tratamentos: B1 entre
+99,57–99,85% e B2 entre 99,83–99,88% (100% = uma CPU lógica). Esses dados de CPU,
+e não diferenças EF–FN ou EE–EN, justificam as cargas determinadas pelo autor.
+B1/c64 na fase posterior de sensibilidade apresentou quedas de throughput de
+18,55% em EF e 21,96% em FN. É limitação/achado do piloto; uma observação por
+configuração e possível confundimento temporal impedem atribuir causalidade à
+afinidade. Não se usa esse achado como resultado oficial nem corte de ganho.
+Concorrências, versões e critérios propostos dependem da revisão e congelamento.
 
 A revisão do executor após o piloto FAILED de 27/11/2026 registra separadamente
 a janela informada pelo oha e o fechamento de seu processo; preserva baseline
@@ -227,15 +254,24 @@ não reclassifica os dados históricos nem aprova este protocolo.
 
 ### 6.3 Coleta final
 
-- B1 e B2: duas cargas × dez repetições por tratamento;
-- B3: uma carga escolhida pelo piloto × dez repetições por tratamento;
+- B1 GET /health e B2 POST /orders/preview válido: c=1 e c=4 × dez repetições por tratamento;
+- B3 POST /orders/preview inválido: c=1 × dez repetições por tratamento;
 - total planejado: 200 execuções;
 - processo servidor reiniciado por repetição;
 - prontidão verificada antes do aquecimento;
 - verificar os critérios de contenção definidos no piloto;
-- ordem pareada, balanceada e predeterminada por seed;
+- seed `20261130`; 50 blocos de quatro tratamentos, 100 pares adjacentes EF–FN e EE–EN; em cada cenário/carga, cada orientação do par e cada host primeiro ocorrem cinco vezes;
 - respostas verificadas antes de cada bloco;
-- descartes somente por critérios prévios; dados descartados permanecem salvos.
+- descartes somente por critérios prévios; dados descartados permanecem salvos;
+- preservar todas as 200 posições: VALID, INVALID e NOT_RUN; falha encerra a campanha,
+  sem repetir/substituir células. Um par com membro inválido/ausente é incompleto;
+- amostragem schema2: baseline anterior, PIDs pareados, contagem >=floor(60)−1,
+  bordas inicial/final e intervalos monotônicos <=1,5 s, ausência de duplicatas;
+  janela oha separada do fechamento do processo. Mudanças não reclassificam histórico;
+- duração oha entre 98% de 60 s e 60+timeout(2)+1 s; erro de ferramenta,
+  status inesperado, transporte, divergência de controle ou amostra perdida falham;
+- cada bloco fecha processos e checkpoint; upload verificado antes do bloco seguinte.
+  Não há instalação, build, compactação ou upload durante aquecimento/medição.
 
 B1 e B2 esperam HTTP 200; B3 espera HTTP 400 contratual. Corpo bruto e headers
 normativos são verificados por requisições de controle antes e depois da carga,
@@ -303,7 +339,7 @@ Cada desvio contém data, combinação, commit, justificativa, decisão e impact
   frequência; mitigar com piloto, monitoramento, afinidade quando validada,
   ordem balanceada, critérios de contenção definidos no piloto e múltiplas
   repetições. A topologia
-  deve distinguir vCPUs e núcleos físicos; não se usa temperatura do notebook.
+  deve distinguir vCPUs e núcleos físicos; não se usa critério térmico na VM.
 - **Externa:** um domínio, um autor, duas versões de framework, uma configuração
   EC2 em uma região e cargas sintéticas; não generalizar automaticamente.
 - **Conclusão:** poucas observações; preservar valores individuais e efeitos
@@ -353,24 +389,23 @@ produzir conclusões em nome do autor.
 
 ### E3
 
-- [ ] respostas B1–B3 byte a byte equivalentes;
+- [x] respostas B1–B3 equivalentes na suíte compartilhada e no piloto;
 - [ ] ambiente e versões registrados;
-- [ ] piloto concluído;
+- [x] piloto concluído: e3p-20261128t030900z (44 VALID);
 - [ ] concorrências, versões e critérios de contenção congelados;
 - [ ] CPU/RSS e gerador monitorados;
-- [ ] ordem final gerada e salva;
+- [x] ordem proposta gerada e salva no pacote; aprovação pendente;
 - [ ] armazenamento bruto validado.
 
 ## 11. Referências essenciais
 
-- BASILI, V. R.; CALDIERA, G.; ROMBACH, H. D. *The Goal Question Metric
-  Approach*. 1994.
+- BASILI, V. R.; CALDIERA, G.; ROMBACH, H. D. _The Goal Question Metric
+  Approach_. 1994.
 - BENGTSSON, P. O. et al. Architecture-Level Modifiability Analysis (ALMA).
-  *Journal of Systems and Software*, 2004.
+  _Journal of Systems and Software_, 2004.
 - GEORGES, A.; BUYTAERT, D.; EECKHOUT, L. Statistically Rigorous Java
   Performance Evaluation. OOPSLA, 2007.
-- KALIBERA, T.; JONES, R. E. Rigorous Benchmarking in Reasonable Time. ISMM,
-  2013.
+- KALIBERA, T.; JONES, R. E. Rigorous Benchmarking in Reasonable Time. ISMM, 2013.
 - RUNESON, P.; HÖST, M. Guidelines for Conducting and Reporting Case Study
-  Research in Software Engineering. *Empirical Software Engineering*, 2009.
+  Research in Software Engineering. _Empirical Software Engineering_, 2009.
 - ISO/IEC 25010:2023. Systems and Software Quality Models.

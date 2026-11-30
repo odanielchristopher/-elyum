@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-11-30T14:43:50.879788+00:00",
+  "readOnly": true,
+  "resourcesCreated": false,
+  "identityArn": "arn:aws:iam::711387125603:user/daniel-cli",
+  "region": "us-east-1",
+  "ami": {
+    "ImageId": "ami-0a951420c495183dc",
+    "Name": "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261120",
+    "OwnerId": "099720109477",
+    "RootDeviceName": "/dev/sda1",
+    "Architecture": "x86_64",
+    "State": "available"
+  },
+  "subnet": {
+    "id": "subnet-09b2c03af6ea43be2",
+    "az": "us-east-1a",
+    "vpc": "vpc-0a360633a7725b5b3"
+  },
+  "operatorPolicyNames": ["AdministratorAccess"],
+  "preflightSha256": "887cc468ce28ac05cedf6a06b74fbc11fb5b627228fd5179e4da84c653771285",
+  "readOnlyProofSha256": "4eeabaf44c6835f7b88f95540ec23d56720c3837f739446d1fb3868efa969efe",
+  "rawHttpAuditSha256": "466c8c838ef1f64a97d77658dbdd7de52dd7c74c89972fc6c48f18f877378d76",
+  "liveWritePreflight": "NOT_RUN_THIS_STAGE_REQUIRES_LATER_AUTHORIZATION",
+  "noHumanApprovalCreated": true
+}

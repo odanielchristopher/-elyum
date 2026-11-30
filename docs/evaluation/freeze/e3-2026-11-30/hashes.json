@@ -1,0 +1,213 @@
+{
+  "role": "PROPOSED_FREEZE_INPUT_INVENTORY_NOT_APPROVAL",
+  "algorithm": "SHA-256",
+  "excludesSelf": true,
+  "baselineReference": "Resolve evaluation-baseline-v1^{commit}; final SHA is in post-commit freeze-receipt.json",
+  "files": [
+    {
+      "path": "docs/evaluation/e3-aws-cost-estimate.json",
+      "bytes": 3276,
+      "sha256": "ab2d3efd74115cec5bc67de7f3eceb17f77ea402a66b886b51e72e82aa561e5a"
+    },
+    {
+      "path": "docs/evaluation/e3-aws-cost-estimate.md",
+      "bytes": 2335,
+      "sha256": "9063e5df4227527d46a89d0b266d215bf70847d51999b9ee6397b4ff2421c354"
+    },
+    {
+      "path": "docs/evaluation/e3-aws-operational-plan.md",
+      "bytes": 3877,
+      "sha256": "fd40e465cc6c7fd4ad1bd93b218e42522e51ef2a639b378a764ecb80448a732e"
+    },
+    {
+      "path": "docs/evaluation/e3-official-execution-plan-2026-11-30.md",
+      "bytes": 15890,
+      "sha256": "662fb4689a244cae7d23e9804846758a91db3dc7f2d545988a3b26ada05756ee"
+    },
+    {
+      "path": "docs/evaluation/evaluation-contracts-v2.md",
+      "bytes": 14594,
+      "sha256": "a8bb51b98b9f44e91e5427208a0f6bd77fddc3476e0a96832abec62072dad29b"
+    },
+    {
+      "path": "docs/evaluation/evaluation-protocol-v0.3-draft.md",
+      "bytes": 20104,
+      "sha256": "c42b329262ed4c782c004dced109df32d4c7e3bad578c236708661f5a119a8ff"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/aws-readiness.json",
+      "bytes": 998,
+      "sha256": "b60082ff2acf86f16e326f622410eb09bab6fc8aee7664c23046db5f340ac6ab"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/gates.json",
+      "bytes": 3046,
+      "sha256": "80fd3396fbb2b536a73c922cfcf3a3fc15c35530a00e232b233618518d9eb8b2"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/matrix.csv",
+      "bytes": 10540,
+      "sha256": "7bee30cabdfe410f4379a9b119809f85c63607ae3a755408d3876ef5ec835a1e"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/matrix.json",
+      "bytes": 40483,
+      "sha256": "68373bb33510120cdef56c047041cb0d4a1e0be1360bbe6e9ef4d3c48fc509b4"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/order.md",
+      "bytes": 3674,
+      "sha256": "025c8f7bca93c9f3e18dcb5353d10c2e8ba5f948540d9ed80f5aba8c664308dc"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/pilot-evidence.json",
+      "bytes": 5858,
+      "sha256": "b8e61bfe60338f54125a6cc1c4f60d0f8339c7b047fd43d50598ede2e6be664b"
+    },
+    {
+      "path": "docs/evaluation/freeze/e3-2026-11-30/toolchain.json",
+      "bytes": 1355,
+      "sha256": "8877260dfde5c3300a30ff8f6f0516d4ba0baf92ad4e0aa708d569022fa8fbd6"
+    },
+    {
+      "path": "docs/evaluation/reports/e3-official-readiness-2026-11-30.md",
+      "bytes": 7186,
+      "sha256": "ec00e54a4e53539eab0563e01881f897be29f681287f3a8f28aa487adf10740f"
+    },
+    {
+      "path": "packages/evaluation/benchmarks/aws-official.json",
+      "bytes": 2342,
+      "sha256": "fcce7448ef083c79a2855d6ac9b1b1408e8922981d054a7232dcfa7ce28cd6f4"
+    },
+    {
+      "path": "packages/evaluation/manifests/applications.json",
+      "bytes": 16473,
+      "sha256": "201a205adf5220971a3112d6c3fbe88144a5cdf77bcc70f68453d0d807d9c1aa"
+    },
+    {
+      "path": "packages/evaluation/manifests/component-map.json",
+      "bytes": 129609,
+      "sha256": "eb08adefe7d582274c0971219922ce2a7d8ec5c99d85e7216787cc2f785814e4"
+    },
+    {
+      "path": "packages/evaluation/manifests/ef-structural-origin.json",
+      "bytes": 4769,
+      "sha256": "52fa298c4796753107b8025b119b9e9c56613d634736f9b564b89de617c4a5e9"
+    },
+    {
+      "path": "packages/evaluation/manifests/provenance.json",
+      "bytes": 90727,
+      "sha256": "e42add1d88818521edaf3bc2b37933a18fceae9957757a7c004e76a2b0db8b91"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/aws_trace.py",
+      "bytes": 10674,
+      "sha256": "cb421a09df64786aa9264312ce5e0057d44680e59cc49f875186a1d5aded711b"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/bootstrap.sh",
+      "bytes": 6756,
+      "sha256": "92a84867e771a5d54296599e50d31d2524be46d2c8cbf02de35937d0125df444"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/finalize.py",
+      "bytes": 7708,
+      "sha256": "2c43d07870dced18ed8c5b4753c25c819cac64fc4e6058842ea1fabdcd62c2a6"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/guest.mjs",
+      "bytes": 11452,
+      "sha256": "11fe2d9b80a9619e8c433ec2469813833a1b6d593066785921493ba84a4a4026"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/launch_contract.py",
+      "bytes": 7638,
+      "sha256": "7e83fed23ef894c16f6cd289cf50f70b57c9b9be278e5f801132e24b50d85a4f"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/monitored.py",
+      "bytes": 2234,
+      "sha256": "9be083775d92b02a3677eee2340bfd84edc46c285ab45ba4e0dcbcff19db1d6f"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/pilotctl.py",
+      "bytes": 37173,
+      "sha256": "585b6e25e980baa7aa082c8142cb53528181300f9447b0c9e0bbf9d25a8bc2dd"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/preflight.py",
+      "bytes": 2869,
+      "sha256": "c0d0e905f017ccf38efd73dc7f2f6240cf82c73298f65b6f0e6714e5633b3969"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/s3_preflight.py",
+      "bytes": 5509,
+      "sha256": "1e799ddb304074ee75208d1988da3da0ecf43c5af32cbef2cfef5ae8ec07af09"
+    },
+    {
+      "path": "packages/evaluation/scripts/aws-pilot/storage.mjs",
+      "bytes": 7684,
+      "sha256": "94737a983098cad3de294b7efa9c6d877661a95c45c37175038ce099b0dd1eeb"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/cli.mjs",
+      "bytes": 1386,
+      "sha256": "a9865664d67484a865af438e57b692123acbaf53973ff34d8751dc7d324fc180"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/gate.mjs",
+      "bytes": 412,
+      "sha256": "05786b1bbb29508b3892eaff41b70656a22283fbf8c34489fe1eda4ada445fc6"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/io.mjs",
+      "bytes": 4892,
+      "sha256": "52ebe09ebbf5f0480e3e42b55f6c5d4fe1c0f1231326d4b010cc548139f799e5"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/metrics.mjs",
+      "bytes": 9715,
+      "sha256": "f534ce1b24532e3c524ff6d74a75a0828670a1da5ec9a6a670e2354d2a238b98"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/report.mjs",
+      "bytes": 9190,
+      "sha256": "eaca78239c368180d94820e2fa5b271cca64d2ba18fc41bb84ebe8879e50881f"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/review.mjs",
+      "bytes": 5320,
+      "sha256": "2be96c0ed73022caa25fb9f3440a85a0b4fab5a500e4ff68f6e60d57905822cb"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/runner.mjs",
+      "bytes": 18495,
+      "sha256": "df6630eda765007632429fbb7a33aea80fd8b4fa1bd6ffd2aa47b0fb923bf21f"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/sample-trace.mjs",
+      "bytes": 1021,
+      "sha256": "ec65f3e276fb29a5122fd7b538f17114519f69eae43953bfd44dde96f6157c08"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/scenarios.mjs",
+      "bytes": 1964,
+      "sha256": "680ec35ea9e7d64bb8f161f9eb98f50f68f1a1cf08d5a89498fffd0028c405fb"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/schedule.mjs",
+      "bytes": 5477,
+      "sha256": "700683b54d360a66a41ba89f36449f13f8d88fd319bf1e6cc8344d12d45e0311"
+    },
+    {
+      "path": "packages/evaluation/scripts/performance/server.mjs",
+      "bytes": 675,
+      "sha256": "2abb78bde23cadf1d2f45a3f2f5cf95ca29d5e5b53f264d26ed70758dc4091cc"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 193777,
+      "sha256": "1d72118ee5b4242428da89a3ea5d97cbee3edf3f6b3f4c57ade95a02012e1647"
+    }
+  ]
+}

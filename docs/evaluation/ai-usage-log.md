@@ -484,3 +484,39 @@
   custo estimado~US$0,30 com reservas, sem consulta de fatura. Só seis buckets de
   campanhas persistem; dados antigos intactos. Nenhum perf:collect, tag oficial,
   aprovação do protocolo ou alteração M1–M3. Parar após o piloto.
+
+## 30/11/2026 — pacote proposto de coleta oficial E3
+
+Solicitação do autor: preparar um pacote revisável, sem provisionar recursos,
+sem perf:collect e sem produzir resultados oficiais. O autor determinou B1/B2
+c1/c4 e B3c1, dez repetições/30s+60s; isso não é aprovação do protocolo.
+
+IA leu contratos/protocolos/planos/código e dados do único piloto SUCCEEDED
+(e3p-20261128t030900z); FAILED somente como histórico. Ajustou exclusivamente
+executor/controlador/configuração/testes/documentação. Nenhuma aplicação medida,
+M1–M3 ou manifestação de aprovação humana foi alterada/criada. Commit de automação
+830e270258f061f492cab00deba33af81ef0105f: modo oficial condicionado à revisão real,
+config/afinidade preservadas, identidade em metadata, tag no snapshot, prazos
+completos e estados explícitos mesmo em falha de relatório. PSI permanece
+observacional e explícito, sem inventar limiar a partir de diferenças entre hosts.
+
+Gates completos passaram:699 Vitest (406 evaluation),20 casos Node,19 ciclo de
+vida Python,18 S3 Python,8 contrato CLI nativo (incluídos na suíte), tipos TS7/TS6,
+lint/formatação, boundaries/manifests/origens. Tentativas inicialmente restritas
+pelo sandbox (EPERM em loopback/spawnSync git) foram refeitas com acesso nativo;
+nenhum gate foi desabilitado. O teste novo de corrupção do relatório identificou
+um import ausente, corrigido antes do commit/gates finais. Oito relatórios do piloto
+foram regenerados byte a byte dos brutos, sem modificar os originais.
+
+AWS somente leitura: STS/AMI/subnet/routes/instância/preços/policies e HEAD/GET de
+três objetos históricos, com versão/tamanho/checksum/bytes; nenhum PUT/criação,
+remoção de recurso ou ensaio S3 mutável. Inibidor nativo adquirido/verificado/
+liberado em check-only. Configuração/matriz/versões/hashes/duração/custo no pacote
+proposto de30/11. Tag técnica após gates não representa aceite humano, não é
+movida e não autoriza medir. SHA final no recibo posterior ao commit/tag.
+
+campaign.json não rastreado identifica primeira campanha FAILED; conteúdo/hash
+preservados, sem afirmar autoria do download local. Bundle usa somente Git
+rastreado; exclusão explícita exige o hash histórico conhecido. Todos os dados de
+piloto continuam separados dos futuros finais. Pendentes revisão do autor,
+protocolo/registro humano reais e instrução separada de provisionamento/coleta.

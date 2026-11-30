@@ -1,0 +1,85 @@
+{
+  "role": "LOCAL_AND_READ_ONLY_VERIFICATION_NOT_APPROVAL",
+  "automationCommit": "830e270258f061f492cab00deba33af81ef0105f",
+  "vitestTotal": 699,
+  "evaluationVitest": 406,
+  "sharedContract": 328,
+  "nodeBoundaryManifestCases": 20,
+  "pythonLifecycleCases": 19,
+  "pythonS3Cases": 18,
+  "nativeCliCases": 8,
+  "reportRegenerationIdenticalFiles": 8,
+  "measuredApplicationsUnchangedFromPilot": true,
+  "gates": [
+    "pnpm test:ci",
+    "pnpm typecheck",
+    "pnpm typecheck:ts6",
+    "pnpm ci:lint",
+    "check:origins",
+    "bash -n bootstrap.sh",
+    "python3 -m py_compile",
+    "git diff --check"
+  ],
+  "logs": [
+    {
+      "path": "packages/evaluation/results/readiness-20261130/test-ci-final.log",
+      "sha256": "212db06f28e9324e9457c8af81db09dc0325b9cc0b233bb1f8db2fb01fb01620",
+      "bytes": 20955
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/typecheck.log",
+      "sha256": "f5b9e3277e20d76138fe6e23dea1a0c2e4b8cc9340750cd1270d75ed49aecadb",
+      "bytes": 1022
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/typecheck-ts6.log",
+      "sha256": "db43e7d126e4a1e90fbcf98acddc8fdd54c750f8dccc11523245d22badf9b517",
+      "bytes": 244
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/ci-lint-final.log",
+      "sha256": "f2075965130da443c3244501a23524d2d3e72e034fce37861318cc70525fc081",
+      "bytes": 2846
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/origins-native.log",
+      "sha256": "8022be50d33c78869828b12f43630bce16ed798fb7c920c09997477a9f89a4e9",
+      "bytes": 211
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/performance-final.log",
+      "sha256": "28606520d73fcf9e1c7e8bdb66255f6da1196c09b6f2bdb99ee9f2797fd210e9",
+      "bytes": 427
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/aws-read-preflight.log",
+      "sha256": "89dded3f08c59cb87a60c6fccc8adc8c7614f7ef7c47a57a06bd886032047c1a",
+      "bytes": 1411
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/aws-read-only-http.jsonl",
+      "sha256": "466c8c838ef1f64a97d77658dbdd7de52dd7c74c89972fc6c48f18f877378d76",
+      "bytes": 16533
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/aws-read-only-proof.json",
+      "sha256": "4eeabaf44c6835f7b88f95540ec23d56720c3837f739446d1fb3868efa969efe",
+      "bytes": 8545
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/regeneration-proof.json",
+      "sha256": "4ca55616fb62d59add58eabb8a640634f9b0660fbddde86f48edc9cdfc6bc202",
+      "bytes": 1397
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/inhibitor-check.log",
+      "sha256": "454220e3ecb418f0550d56b22d3ac6067f8c1eb2ee0d49ee3ac36c58246fd3ba",
+      "bytes": 452
+    },
+    {
+      "path": "packages/evaluation/results/readiness-20261130/inhibitor-released.json",
+      "sha256": "7a3afe101c2905e3fc40f35f5af05af618e6b02a390b7edf47dc4c149ccc60cf",
+      "bytes": 116
+    }
+  ]
+}

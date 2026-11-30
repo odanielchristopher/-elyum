@@ -1,91 +1,110 @@
 {
-  "checkedOn": "2026-11-27",
+  "checkedOn": "2026-11-30",
+  "checkedAt": "2026-11-30T14:39:38.606620+00:00",
   "region": "us-east-1",
   "currency": "USD",
-  "officialCatalog": {
-    "ec2": {
-      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.csv",
-      "sku": "JPN4K2NQVRWGTQGS",
-      "effectiveDate": "2026-11-01",
-      "description": "$0.17 per On Demand Linux c6i.xlarge Instance Hour"
-    },
-    "gp3": {
-      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.csv",
-      "sku": "JG3KUJMBRGHV3N8G",
-      "effectiveDate": "2026-11-01"
-    },
-    "s3": {
-      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json",
-      "publicationDate": "2026-11-25T15:26:11Z"
-    }
-  },
   "rates": {
     "ec2Hour": "0.1700000000",
     "gp3GbMonth": "0.0800000000",
-    "ipv4Hour": "0.005",
-    "s3GbMonth": "0.023",
-    "s3Put": "0.000005",
-    "s3GetHead": "0.0000004",
+    "s3GbMonth": "0.0230000000",
+    "s3Put": "0.0000050000",
+    "s3GetHead": "4.000E-7",
+    "ipv4Hour": "0.0050000000",
     "schedulerInvocation": "0.000001",
-    "cloudwatchIngestGb": "0.50",
-    "cloudwatchStoreGbMonth": "0.03",
     "optionalInternetEgressGb": "0.09"
   },
+  "source": "AWS Price List GetProducts; preserved read-only response hashes below",
+  "catalog": {
+    "ec2": [
+      {
+        "sku": "JPN4K2NQVRWGTQGS",
+        "description": "$0.17 per On Demand Linux c6i.xlarge Instance Hour",
+        "publicationDate": "2026-11-24T23:14:17Z"
+      }
+    ],
+    "gp3": [
+      {
+        "sku": "JG3KUJMBRGHV3N8G",
+        "description": "$0.08 per GB-month of General Purpose (gp3) provisioned storage - US East (N. Virginia)",
+        "publicationDate": "2026-11-24T23:14:17Z"
+      }
+    ],
+    "s3": [
+      {
+        "sku": "WP9ANXZGBYYSGJEA",
+        "description": "$0.023 per GB - first 50 TB / month of storage used",
+        "publicationDate": "2026-11-29T21:33:00Z"
+      }
+    ],
+    "s3put": [
+      {
+        "sku": "E9YHNFENF4XQBZR6",
+        "description": "$0.005 per 1,000 PUT, COPY, POST, or LIST requests",
+        "publicationDate": "2026-11-29T21:33:00Z"
+      }
+    ],
+    "s3get": [
+      {
+        "sku": "ZWQ6Q48CRJXX4FXE",
+        "description": "$0.004 per 10,000 GET and all other requests",
+        "publicationDate": "2026-11-29T21:33:00Z"
+      }
+    ]
+  },
+  "ipv4Catalog": {
+    "sku": "4GQUNXTFWVSGPUZK",
+    "description": "$0.005 per In-use public IPv4 address per hour"
+  },
+  "schedulerRateSource": "https://aws.amazon.com/eventbridge/pricing/",
   "assumptions": {
-    "gp3Gb": 20,
-    "ebsMonthHours": 730,
-    "s3AllVersionsGbPerRun": 2,
-    "s3RetentionMonths": 1,
-    "putCopyPostListPerRun": 10000,
-    "getHeadPerRun": 20000,
-    "schedulerInvocationsPerRun": 1,
-    "taxesCreditsAndFreeTierIncluded": false
+    "nominalLoadSeconds": 18000,
+    "plannedMainVmHours": "7",
+    "externalDeadlineHours": 10,
+    "rootGp3GiB": 20,
+    "iops": 3000,
+    "throughputMiBs": 125,
+    "s3AllVersionsGb": 2,
+    "retentionMonths": 1,
+    "putCopyPostList": 10000,
+    "getHead": 20000,
+    "externalDownloadsGb": 2,
+    "cloudwatchLogsEnabled": false,
+    "billingActualsQueried": false,
+    "taxesCreditsFreeTierIncluded": false,
+    "persistentOldCampaignCostsIncluded": false
   },
   "estimates": [
     {
-      "hours": 2,
+      "mainVmHours": "7",
+      "canaryReservedMinutes": 5,
       "components": {
-        "ec2": "0.3400000000",
-        "ebs": "0.004383561643835616438356164384",
-        "ipv4": "0.010",
-        "s3Storage": "0.046",
-        "s3Put": "0.050000",
-        "s3GetHead": "0.0080000",
-        "scheduler": "0.000001"
+        "ec2": "1.204166666666666666666666667",
+        "ebs": "0.01552511415525114155251141552",
+        "ipv4": "0.03541666666666666666666666666",
+        "s3Storage": "0.0460000000",
+        "s3Put": "0.0500000000",
+        "s3GetHead": "0.0080000000",
+        "scheduler": "0.000002",
+        "optionalExternalDownload2Gb": "0.18",
+        "cloudwatch": "0"
       },
-      "totalUsd": "0.4583845616438356164383561644",
-      "optionalCloudwatch10Mb7Days": "0.00507",
-      "optionalInternetDownload2Gb": "0.18"
+      "totalUsd": "1.539110447488584474885844750"
     },
     {
-      "hours": 6,
+      "mainVmHours": "10",
+      "canaryReservedMinutes": 5,
       "components": {
-        "ec2": "1.0200000000",
-        "ebs": "0.01315068493150684931506849315",
-        "ipv4": "0.030",
-        "s3Storage": "0.046",
-        "s3Put": "0.050000",
-        "s3GetHead": "0.0080000",
-        "scheduler": "0.000001"
+        "ec2": "1.714166666666666666666666666",
+        "ebs": "0.02210045662100456621004566210",
+        "ipv4": "0.05041666666666666666666666665",
+        "s3Storage": "0.0460000000",
+        "s3Put": "0.0500000000",
+        "s3GetHead": "0.0080000000",
+        "scheduler": "0.000002",
+        "optionalExternalDownload2Gb": "0.18",
+        "cloudwatch": "0"
       },
-      "totalUsd": "1.167151684931506849315068493",
-      "optionalCloudwatch10Mb7Days": "0.00507",
-      "optionalInternetDownload2Gb": "0.18"
-    },
-    {
-      "hours": 10,
-      "components": {
-        "ec2": "1.7000000000",
-        "ebs": "0.02191780821917808219178082192",
-        "ipv4": "0.050",
-        "s3Storage": "0.046",
-        "s3Put": "0.050000",
-        "s3GetHead": "0.0080000",
-        "scheduler": "0.000001"
-      },
-      "totalUsd": "1.875918808219178082191780822",
-      "optionalCloudwatch10Mb7Days": "0.00507",
-      "optionalInternetDownload2Gb": "0.18"
+      "totalUsd": "2.070685789954337899543378995"
     }
   ]
 }

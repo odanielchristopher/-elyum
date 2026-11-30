@@ -2,7 +2,8 @@
 
 Four independent implementations of the order API follow the
 [functional contract v2](../../docs/evaluation/evaluation-contracts-v2.md) and
-[protocol v0.2](../../docs/evaluation/evaluation-protocol-v0.2.md).
+[proposed protocol v0.3](../../docs/evaluation/evaluation-protocol-v0.3-draft.md).
+Protocol v0.2 is preserved as historical methodology.
 
 The [protocol v0.3 draft](../../docs/evaluation/evaluation-protocol-v0.3-draft.md)
 and contract revision 2.1 propose P1 over the complete reference application and
@@ -132,9 +133,10 @@ pnpm --filter @elyum/evaluation perf:report --run /absolute/path/to/pilot-run
 
 `pilot-short.json` runs all four treatments in B1–B3 with 0.2 s warmup and 3 s
 measurement, one concurrency and repetition, exclusively for technical validation.
-`pilot.json` starts exploratory runs at 30/60 s. Its concurrency levels and 95%
-generator CPU threshold are proposals, not final choices. Edit a copy for the
-pilot; choose and review final levels after inspecting all pilot observations.
+`pilot.json` is an exploratory profile. The completed AWS pilot is historical;
+proposed official loads are B1/B2 c=1,4 and B3 c=1, ten repetitions and 30/60 s.
+Use the reviewed aws-official.json package for future official preparation, not
+exploratory profiles. No official collection is authorized by this README.
 No load is run by `test:runner`: its functional tests use fixtures and tiny HTTP
 control servers. The real oha pilot is a separate command.
 
@@ -155,15 +157,15 @@ mean and peak sampled CPU. Any sample at the configured saturation threshold
 fails the execution. This threshold alone does not establish generator headroom:
 the EC2 pilot must also test sensitivity to CPU allocation.
 
-`pidstat` samples both PIDs every second using epoch timestamps. The parser
-requires at least the integer measurement duration in samples per PID, matching
-PID counts, no gaps/duplicates, first sample within 1.5 s of start and last within
-1.5 s of end. Durations below 3 s are rejected. Boundary timestamps have one-second
-resolution; tolerance and coverage must be reviewed in the EC2 pilot. Server CPU
-is the mean; RSS is median/maximum in KiB. CPU steal and CPU pressure are preserved
-from `/proc` snapshots. Containment limits are optional observations during pilot
-and mandatory, symmetric frozen criteria for final collection. CPU frequency is
-context only. Linux `/proc/pressure/cpu` is required; missing telemetry fails.
+`pidstat` samples both PIDs once per second. Schema2 preserves raw epoch
+labels and monotonic receipt times, requires a baseline preceding load, paired
+PIDs, at least floor(duration)−1 samples per PID, no gaps/duplicates, intervals
+and leading/trailing coverage within 1.5 s. The oha load interval is distinct
+from printing/process-close overhead. Historical schema1 is not reclassified.
+Server CPU is the mean; RSS median/maximum is KiB. Official criteria retain the
+pilot's steal >2% and generator mean/peak >=95% limits; CPU PSI is required as
+telemetry but explicitly observational (`cpuPressureObservationOnly: true`).
+Frequency is contextual. Missing required telemetry fails.
 
 `oha -w` drains ongoing requests after the load-generation deadline, with a fixed
 request timeout. Commands and observed elapsed duration preserve this bounded
@@ -182,7 +184,7 @@ itself and its referring terminal marker. Report regeneration checks existing
 raw hashes and recomputes metrics from raw oha/pidstat files and response controls.
 Every planned row is retained, including invalid/missing rows. Paired effects
 are descriptive; no bootstrap or selection of best results. Report-generation
-failure leaves a readable fallback and unverified rows, never successful metrics.
+failure leaves a readable fallback and explicit INVALID/NOT_RUN rows and original recorded states, never successful metrics.
 
 For an external uploader, `runEvaluation(config, { onCheckpoint })` awaits an
 optional callback at `READY`, `BLOCK` and `FINAL`, outside load. It receives the
@@ -194,50 +196,63 @@ The CLI configures no callback. A final delivery error preserves valid local
 metrics and records `EXTERNAL_HOOK_FAILED`, without claiming remote success.
 
 The local executor performs no AWS calls or uploads: final state records
-`delivery: LOCAL_ONLY`. S3 upload and instance supervision belong to the future
-AWS wrapper described in the [minimal AWS plan](../../docs/evaluation/e3-aws-operational-plan.md).
+`delivery: LOCAL_ONLY`. S3 upload and instance supervision use the
+AWS controller described in the [AWS plan](../../docs/evaluation/e3-aws-operational-plan.md).
 The [cost estimate](../../docs/evaluation/e3-aws-cost-estimate.md) is separate.
 
-The `collect` command additionally requires the exact 200-run design (10 repeats,
-30/60 s, two B1/B2 levels and one B3 level), pinned versions and defined containment
-limits. It also requires `--approval FILE` with explicit human review fields:
+The `collect` command requires B1/B2 c=1,4, B3 c=1, ten repetitions, 30/60 s,
+pinned versions and explicit containment policy. It requires real human review:
 `approved`, `reviewedBy`, `reviewedAt`, `pilotRunId`, `baselineTag`, `baselineSha`,
-`configHash`, `protocolHash` and `executorHash`. Hashes use SHA-256; configHash is
-of `JSON.stringify(config)`, executorHash is of the sorted script inventory, and
-protocolHash is of the reviewed protocol bytes. The tag must be
-`evaluation-baseline-v1`, resolve to HEAD and match the recorded SHA; the worktree
-must be clean. The runner exports helpers for computing the hashes. No approval
-file or tag has been created by this implementation. An absent or mismatched
-record cannot start application measurement.
+`configHash`, `protocolHash`, `executorHash` and `automationHash`. AWS preparation
+also checks `campaignHash`, binding infrastructure/deadlines to the review.
+`evaluation-baseline-v1` must resolve to clean HEAD in the measurement checkout.
+Runtime instance identity goes into metadata, preserving the reviewed config hash.
+No human approval record is generated by the tooling or by this preparation.
 
-## AWS pilot automation
+## Proposed official AWS execution package
 
-The AWS wrapper runs only pilot mode. Its prospective matrix and stop criteria
-are recorded in [the AWS pilot plan](../../docs/evaluation/e3-aws-pilot-plan-2026-11-27.md).
-Commit the code and plan before packaging. From the repository root:
+See [the review package and future commands](../../docs/evaluation/e3-official-execution-plan-2026-11-30.md),
+[exact config](benchmarks/aws-official.json), and
+[200-position order](../../docs/evaluation/freeze/e3-2026-11-30/order.md).
+All preparation in this task stops before provisioning or measuring.
+
+Read-only local inspection (does not run apps, benchmarks or AWS):
 
 ```sh
-python3 packages/evaluation/scripts/aws-pilot/pilotctl.py prepare --directory packages/evaluation/results/aws/e3p-YYYYMMDDtHHMMSSz
-python3 packages/evaluation/scripts/aws-pilot/pilotctl.py run --directory packages/evaluation/results/aws/e3p-YYYYMMDDtHHMMSSz
-python3 packages/evaluation/scripts/aws-pilot/pilotctl.py status --directory packages/evaluation/results/aws/e3p-YYYYMMDDtHHMMSSz
-python3 packages/evaluation/scripts/aws-pilot/pilotctl.py cleanup --directory packages/evaluation/results/aws/e3p-YYYYMMDDtHHMMSSz
+node packages/evaluation/scripts/performance/review.mjs \
+  --campaign packages/evaluation/benchmarks/aws-official.json
 ```
 
-`prepare` checks prices/AMI/tools, records checksums and the exact seeded matrix,
-and creates an archive of HEAD with shallow Git metadata (no repository history). `run` creates the private bucket, scoped roles,
-empty-ingress security group and external termination schedules. A separate idle
-canary tests the deadline path before launching the benchmark VM. Bootstrap fixes
-Node/tool versions, installs/builds/tests before load, then runs the pilot under
-systemd. It uploads verified checkpoints between blocks and shuts down after final
-or partial delivery. A guest timer and an external Scheduler deadline remain
-independent of Node. There is no Lambda reconciler or additional alarm stack.
+Run the command from the repository root. Config hash uses JSON.stringify(config);
+executor hash uses the sorted performance-script inventory; automation hash uses
+the sorted AWS-script inventory excluding **pycache**; protocol hash uses reviewed
+v0.3 bytes. Byte hashes and canonical matrix hash are distinguished in the package.
+A technical baseline tag is not human approval. After changes, regenerate hashes
+and obtain review again before execution.
 
-The controller observes EC2 externally, records failure/incomplete states and
-cleans temporary resources after termination. It does not resume or silently
-replace a failed campaign. `cleanup` is safe to repeat after completed cleanup;
-run state, API commands and actual resource identifiers remain in the preparation
-directory. The bucket, versions and uploaded artifacts remain until explicit
-removal. Raw checkpoints are tar.gz archives under the campaign's private S3
-prefix; direct summary/CSV/manifest objects and verified receipt markers provide
-console navigation. Local `LOCAL_ONLY` markers and remote `S3_VERIFIED` receipts
-remain distinct.
+## AWS campaign controller
+
+`pilotctl.py` retains pilot mode by default. Official mode requires an explicit
+`--campaign-config`, real `--approval`, a clean tagged baseline, and fresh price,
+identity and isolated S3 preflights. `prepare` packages tracked HEAD plus its tag,
+excluding and hashing explicitly declared historical untracked evidence. It does
+not fabricate approval. `run` rechecks official bindings before AWS operations.
+Use `monitored.py` to hold the native sleep/idle/lid inhibitor for the controller;
+a missing inhibitor refuses provisioning. The inhibitor is released on exit.
+
+The controller creates the private bucket/scoped roles/no-ingress SG and independent
+termination schedules only when run is later authorized. A separate idle canary
+tests the deadline path before the benchmark VM. Bootstrap installs/builds/tests
+outside load. Guest phase output uses pilot/ or final/ according to mode, with
+200 planned positions preserved in official mode, even after early failure.
+UserData serialization is tested through the actual pinned CLI against localhost
+before provisioning and before each real launch. No double encoding is allowed.
+
+S3 PUT/HEAD/GET verification requires version, length, checksum and recovered bytes;
+transport retries are bounded and audited. Checkpoints run between blocks only.
+`terminal.json` is the final measurement publication; `control/final-state.json`
+records final operational cleanup. `campaign.json` is a prepublication snapshot.
+A missing/unverified terminal is explicitly recorded and not linked as delivered.
+Normal guest shutdown and the external Scheduler are independent termination paths.
+Cleanup is idempotent, including absent/terminated/partially created resources;
+buckets and object versions persist until separately authorized deletion.

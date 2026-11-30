@@ -1,0 +1,36 @@
+{
+  "versions": {
+    "node": "24.15.0",
+    "pnpm": "10.28.2",
+    "oha": "1.17.0",
+    "sysstat": "12.6.1",
+    "utilLinux": "2.39.3",
+    "awsCli": "2.42.4",
+    "fastify": "5.12.3",
+    "express": "5.3.0",
+    "zod": "4.5.4",
+    "reflectMetadata": "0.1.14"
+  },
+  "assetDownloads": {
+    "node": {
+      "url": "https://nodejs.org/dist/v24.15.0/node-v24.15.0-linux-x64.tar.xz",
+      "sha256": "472655581fb851559730c48763e0c9d3bc25975c59d518003fc0849d3e4ba0f6",
+      "bytes": 31164460
+    },
+    "oha": {
+      "url": "https://github.com/hatoo/oha/releases/download/v1.17.0/oha-linux-amd64",
+      "sha256": "85c6eb98066b8c8bd513b2dd96fafd8f9863249ea653606bae1ca2e3a75c43d2",
+      "bytes": 12529488
+    },
+    "awscli": {
+      "url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.42.4.zip",
+      "sha256": "8998885d7fc32370c50efc2e44746c34b222a03d70015113a5554f98be79165c",
+      "bytes": 76294473
+    }
+  },
+  "dependencyLockSha256": "1d72118ee5b4242428da89a3ea5d97cbee3edf3f6b3f4c57ade95a02012e1647",
+  "aptPolicy": "AMI plus observed dpkg inventory; refuse measurement if required tool versions differ; apt packages not claimed bitwise frozen",
+  "expectedPilotKernel": "7.0.0-1018-aws",
+  "kernelPolicy": "record actual kernel and services before measurement; differences require review before load",
+  "localGateNode": "24.15.0"
+}

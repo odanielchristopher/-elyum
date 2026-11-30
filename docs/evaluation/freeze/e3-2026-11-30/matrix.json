@@ -1,0 +1,2002 @@
+[
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B2-l1",
+    "pairId": "r1-B2-l1-express",
+    "treatment": "EN",
+    "id": "001-r1-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B2-l1",
+    "pairId": "r1-B2-l1-express",
+    "treatment": "EE",
+    "id": "002-r1-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B2-l1",
+    "pairId": "r1-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "003-r1-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B2-l1",
+    "pairId": "r1-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "004-r1-B2-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B1-l1",
+    "pairId": "r1-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "005-r1-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B1-l1",
+    "pairId": "r1-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "006-r1-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B1-l1",
+    "pairId": "r1-B1-l1-express",
+    "treatment": "EN",
+    "id": "007-r1-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B1-l1",
+    "pairId": "r1-B1-l1-express",
+    "treatment": "EE",
+    "id": "008-r1-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B1-l2",
+    "pairId": "r1-B1-l2-express",
+    "treatment": "EE",
+    "id": "009-r1-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B1-l2",
+    "pairId": "r1-B1-l2-express",
+    "treatment": "EN",
+    "id": "010-r1-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B1-l2",
+    "pairId": "r1-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "011-r1-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B1-l2",
+    "pairId": "r1-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "012-r1-B1-l2-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B3-l1",
+    "pairId": "r1-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "013-r1-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B3-l1",
+    "pairId": "r1-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "014-r1-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B3-l1",
+    "pairId": "r1-B3-l1-express",
+    "treatment": "EE",
+    "id": "015-r1-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 1,
+    "blockId": "r1-B3-l1",
+    "pairId": "r1-B3-l1-express",
+    "treatment": "EN",
+    "id": "016-r1-B3-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B2-l2",
+    "pairId": "r1-B2-l2-express",
+    "treatment": "EN",
+    "id": "017-r1-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B2-l2",
+    "pairId": "r1-B2-l2-express",
+    "treatment": "EE",
+    "id": "018-r1-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B2-l2",
+    "pairId": "r1-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "019-r1-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 1,
+    "blockId": "r1-B2-l2",
+    "pairId": "r1-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "020-r1-B2-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B1-l1",
+    "pairId": "r2-B1-l1-express",
+    "treatment": "EE",
+    "id": "021-r2-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B1-l1",
+    "pairId": "r2-B1-l1-express",
+    "treatment": "EN",
+    "id": "022-r2-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B1-l1",
+    "pairId": "r2-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "023-r2-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B1-l1",
+    "pairId": "r2-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "024-r2-B1-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B2-l1",
+    "pairId": "r2-B2-l1-express",
+    "treatment": "EN",
+    "id": "025-r2-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B2-l1",
+    "pairId": "r2-B2-l1-express",
+    "treatment": "EE",
+    "id": "026-r2-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B2-l1",
+    "pairId": "r2-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "027-r2-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B2-l1",
+    "pairId": "r2-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "028-r2-B2-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B3-l1",
+    "pairId": "r2-B3-l1-express",
+    "treatment": "EE",
+    "id": "029-r2-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B3-l1",
+    "pairId": "r2-B3-l1-express",
+    "treatment": "EN",
+    "id": "030-r2-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B3-l1",
+    "pairId": "r2-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "031-r2-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 2,
+    "blockId": "r2-B3-l1",
+    "pairId": "r2-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "032-r2-B3-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B1-l2",
+    "pairId": "r2-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "033-r2-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B1-l2",
+    "pairId": "r2-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "034-r2-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B1-l2",
+    "pairId": "r2-B1-l2-express",
+    "treatment": "EE",
+    "id": "035-r2-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B1-l2",
+    "pairId": "r2-B1-l2-express",
+    "treatment": "EN",
+    "id": "036-r2-B1-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B2-l2",
+    "pairId": "r2-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "037-r2-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B2-l2",
+    "pairId": "r2-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "038-r2-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B2-l2",
+    "pairId": "r2-B2-l2-express",
+    "treatment": "EE",
+    "id": "039-r2-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 2,
+    "blockId": "r2-B2-l2",
+    "pairId": "r2-B2-l2-express",
+    "treatment": "EN",
+    "id": "040-r2-B2-l2-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B3-l1",
+    "pairId": "r3-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "041-r3-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B3-l1",
+    "pairId": "r3-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "042-r3-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B3-l1",
+    "pairId": "r3-B3-l1-express",
+    "treatment": "EE",
+    "id": "043-r3-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B3-l1",
+    "pairId": "r3-B3-l1-express",
+    "treatment": "EN",
+    "id": "044-r3-B3-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B2-l2",
+    "pairId": "r3-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "045-r3-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B2-l2",
+    "pairId": "r3-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "046-r3-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B2-l2",
+    "pairId": "r3-B2-l2-express",
+    "treatment": "EN",
+    "id": "047-r3-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B2-l2",
+    "pairId": "r3-B2-l2-express",
+    "treatment": "EE",
+    "id": "048-r3-B2-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B1-l1",
+    "pairId": "r3-B1-l1-express",
+    "treatment": "EN",
+    "id": "049-r3-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B1-l1",
+    "pairId": "r3-B1-l1-express",
+    "treatment": "EE",
+    "id": "050-r3-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B1-l1",
+    "pairId": "r3-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "051-r3-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B1-l1",
+    "pairId": "r3-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "052-r3-B1-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B2-l1",
+    "pairId": "r3-B2-l1-express",
+    "treatment": "EE",
+    "id": "053-r3-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B2-l1",
+    "pairId": "r3-B2-l1-express",
+    "treatment": "EN",
+    "id": "054-r3-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B2-l1",
+    "pairId": "r3-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "055-r3-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 3,
+    "blockId": "r3-B2-l1",
+    "pairId": "r3-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "056-r3-B2-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B1-l2",
+    "pairId": "r3-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "057-r3-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B1-l2",
+    "pairId": "r3-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "058-r3-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B1-l2",
+    "pairId": "r3-B1-l2-express",
+    "treatment": "EN",
+    "id": "059-r3-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 3,
+    "blockId": "r3-B1-l2",
+    "pairId": "r3-B1-l2-express",
+    "treatment": "EE",
+    "id": "060-r3-B1-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B2-l1",
+    "pairId": "r4-B2-l1-express",
+    "treatment": "EE",
+    "id": "061-r4-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B2-l1",
+    "pairId": "r4-B2-l1-express",
+    "treatment": "EN",
+    "id": "062-r4-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B2-l1",
+    "pairId": "r4-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "063-r4-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B2-l1",
+    "pairId": "r4-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "064-r4-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B2-l2",
+    "pairId": "r4-B2-l2-express",
+    "treatment": "EE",
+    "id": "065-r4-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B2-l2",
+    "pairId": "r4-B2-l2-express",
+    "treatment": "EN",
+    "id": "066-r4-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B2-l2",
+    "pairId": "r4-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "067-r4-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B2-l2",
+    "pairId": "r4-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "068-r4-B2-l2-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B3-l1",
+    "pairId": "r4-B3-l1-express",
+    "treatment": "EE",
+    "id": "069-r4-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B3-l1",
+    "pairId": "r4-B3-l1-express",
+    "treatment": "EN",
+    "id": "070-r4-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B3-l1",
+    "pairId": "r4-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "071-r4-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B3-l1",
+    "pairId": "r4-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "072-r4-B3-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B1-l2",
+    "pairId": "r4-B1-l2-express",
+    "treatment": "EN",
+    "id": "073-r4-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B1-l2",
+    "pairId": "r4-B1-l2-express",
+    "treatment": "EE",
+    "id": "074-r4-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B1-l2",
+    "pairId": "r4-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "075-r4-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 4,
+    "blockId": "r4-B1-l2",
+    "pairId": "r4-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "076-r4-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B1-l1",
+    "pairId": "r4-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "077-r4-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B1-l1",
+    "pairId": "r4-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "078-r4-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B1-l1",
+    "pairId": "r4-B1-l1-express",
+    "treatment": "EN",
+    "id": "079-r4-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 4,
+    "blockId": "r4-B1-l1",
+    "pairId": "r4-B1-l1-express",
+    "treatment": "EE",
+    "id": "080-r4-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B1-l1",
+    "pairId": "r5-B1-l1-express",
+    "treatment": "EE",
+    "id": "081-r5-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B1-l1",
+    "pairId": "r5-B1-l1-express",
+    "treatment": "EN",
+    "id": "082-r5-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B1-l1",
+    "pairId": "r5-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "083-r5-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B1-l1",
+    "pairId": "r5-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "084-r5-B1-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B2-l1",
+    "pairId": "r5-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "085-r5-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B2-l1",
+    "pairId": "r5-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "086-r5-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B2-l1",
+    "pairId": "r5-B2-l1-express",
+    "treatment": "EE",
+    "id": "087-r5-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B2-l1",
+    "pairId": "r5-B2-l1-express",
+    "treatment": "EN",
+    "id": "088-r5-B2-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B3-l1",
+    "pairId": "r5-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "089-r5-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B3-l1",
+    "pairId": "r5-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "090-r5-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B3-l1",
+    "pairId": "r5-B3-l1-express",
+    "treatment": "EN",
+    "id": "091-r5-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 5,
+    "blockId": "r5-B3-l1",
+    "pairId": "r5-B3-l1-express",
+    "treatment": "EE",
+    "id": "092-r5-B3-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B2-l2",
+    "pairId": "r5-B2-l2-express",
+    "treatment": "EE",
+    "id": "093-r5-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B2-l2",
+    "pairId": "r5-B2-l2-express",
+    "treatment": "EN",
+    "id": "094-r5-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B2-l2",
+    "pairId": "r5-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "095-r5-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B2-l2",
+    "pairId": "r5-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "096-r5-B2-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B1-l2",
+    "pairId": "r5-B1-l2-express",
+    "treatment": "EN",
+    "id": "097-r5-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B1-l2",
+    "pairId": "r5-B1-l2-express",
+    "treatment": "EE",
+    "id": "098-r5-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B1-l2",
+    "pairId": "r5-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "099-r5-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 5,
+    "blockId": "r5-B1-l2",
+    "pairId": "r5-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "100-r5-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B1-l2",
+    "pairId": "r6-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "101-r6-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B1-l2",
+    "pairId": "r6-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "102-r6-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B1-l2",
+    "pairId": "r6-B1-l2-express",
+    "treatment": "EE",
+    "id": "103-r6-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B1-l2",
+    "pairId": "r6-B1-l2-express",
+    "treatment": "EN",
+    "id": "104-r6-B1-l2-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B3-l1",
+    "pairId": "r6-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "105-r6-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B3-l1",
+    "pairId": "r6-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "106-r6-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B3-l1",
+    "pairId": "r6-B3-l1-express",
+    "treatment": "EN",
+    "id": "107-r6-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B3-l1",
+    "pairId": "r6-B3-l1-express",
+    "treatment": "EE",
+    "id": "108-r6-B3-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B2-l2",
+    "pairId": "r6-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "109-r6-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B2-l2",
+    "pairId": "r6-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "110-r6-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B2-l2",
+    "pairId": "r6-B2-l2-express",
+    "treatment": "EN",
+    "id": "111-r6-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 6,
+    "blockId": "r6-B2-l2",
+    "pairId": "r6-B2-l2-express",
+    "treatment": "EE",
+    "id": "112-r6-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B2-l1",
+    "pairId": "r6-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "113-r6-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B2-l1",
+    "pairId": "r6-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "114-r6-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B2-l1",
+    "pairId": "r6-B2-l1-express",
+    "treatment": "EN",
+    "id": "115-r6-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B2-l1",
+    "pairId": "r6-B2-l1-express",
+    "treatment": "EE",
+    "id": "116-r6-B2-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B1-l1",
+    "pairId": "r6-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "117-r6-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B1-l1",
+    "pairId": "r6-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "118-r6-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B1-l1",
+    "pairId": "r6-B1-l1-express",
+    "treatment": "EE",
+    "id": "119-r6-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 6,
+    "blockId": "r6-B1-l1",
+    "pairId": "r6-B1-l1-express",
+    "treatment": "EN",
+    "id": "120-r6-B1-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B2-l1",
+    "pairId": "r7-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "121-r7-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B2-l1",
+    "pairId": "r7-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "122-r7-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B2-l1",
+    "pairId": "r7-B2-l1-express",
+    "treatment": "EE",
+    "id": "123-r7-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B2-l1",
+    "pairId": "r7-B2-l1-express",
+    "treatment": "EN",
+    "id": "124-r7-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B2-l2",
+    "pairId": "r7-B2-l2-express",
+    "treatment": "EE",
+    "id": "125-r7-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B2-l2",
+    "pairId": "r7-B2-l2-express",
+    "treatment": "EN",
+    "id": "126-r7-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B2-l2",
+    "pairId": "r7-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "127-r7-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B2-l2",
+    "pairId": "r7-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "128-r7-B2-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B1-l2",
+    "pairId": "r7-B1-l2-express",
+    "treatment": "EE",
+    "id": "129-r7-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B1-l2",
+    "pairId": "r7-B1-l2-express",
+    "treatment": "EN",
+    "id": "130-r7-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B1-l2",
+    "pairId": "r7-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "131-r7-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 7,
+    "blockId": "r7-B1-l2",
+    "pairId": "r7-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "132-r7-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B1-l1",
+    "pairId": "r7-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "133-r7-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B1-l1",
+    "pairId": "r7-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "134-r7-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B1-l1",
+    "pairId": "r7-B1-l1-express",
+    "treatment": "EE",
+    "id": "135-r7-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B1-l1",
+    "pairId": "r7-B1-l1-express",
+    "treatment": "EN",
+    "id": "136-r7-B1-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B3-l1",
+    "pairId": "r7-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "137-r7-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B3-l1",
+    "pairId": "r7-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "138-r7-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B3-l1",
+    "pairId": "r7-B3-l1-express",
+    "treatment": "EE",
+    "id": "139-r7-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 7,
+    "blockId": "r7-B3-l1",
+    "pairId": "r7-B3-l1-express",
+    "treatment": "EN",
+    "id": "140-r7-B3-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B1-l2",
+    "pairId": "r8-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "141-r8-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B1-l2",
+    "pairId": "r8-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "142-r8-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B1-l2",
+    "pairId": "r8-B1-l2-express",
+    "treatment": "EN",
+    "id": "143-r8-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B1-l2",
+    "pairId": "r8-B1-l2-express",
+    "treatment": "EE",
+    "id": "144-r8-B1-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B2-l1",
+    "pairId": "r8-B2-l1-express",
+    "treatment": "EN",
+    "id": "145-r8-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B2-l1",
+    "pairId": "r8-B2-l1-express",
+    "treatment": "EE",
+    "id": "146-r8-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B2-l1",
+    "pairId": "r8-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "147-r8-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B2-l1",
+    "pairId": "r8-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "148-r8-B2-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B3-l1",
+    "pairId": "r8-B3-l1-express",
+    "treatment": "EN",
+    "id": "149-r8-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B3-l1",
+    "pairId": "r8-B3-l1-express",
+    "treatment": "EE",
+    "id": "150-r8-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B3-l1",
+    "pairId": "r8-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "151-r8-B3-l1-EF"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B3-l1",
+    "pairId": "r8-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "152-r8-B3-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B1-l1",
+    "pairId": "r8-B1-l1-express",
+    "treatment": "EN",
+    "id": "153-r8-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B1-l1",
+    "pairId": "r8-B1-l1-express",
+    "treatment": "EE",
+    "id": "154-r8-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B1-l1",
+    "pairId": "r8-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "155-r8-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 8,
+    "blockId": "r8-B1-l1",
+    "pairId": "r8-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "156-r8-B1-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B2-l2",
+    "pairId": "r8-B2-l2-express",
+    "treatment": "EN",
+    "id": "157-r8-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B2-l2",
+    "pairId": "r8-B2-l2-express",
+    "treatment": "EE",
+    "id": "158-r8-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B2-l2",
+    "pairId": "r8-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "159-r8-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 8,
+    "blockId": "r8-B2-l2",
+    "pairId": "r8-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "160-r8-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B2-l2",
+    "pairId": "r9-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "161-r9-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B2-l2",
+    "pairId": "r9-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "162-r9-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B2-l2",
+    "pairId": "r9-B2-l2-express",
+    "treatment": "EE",
+    "id": "163-r9-B2-l2-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B2-l2",
+    "pairId": "r9-B2-l2-express",
+    "treatment": "EN",
+    "id": "164-r9-B2-l2-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B3-l1",
+    "pairId": "r9-B3-l1-express",
+    "treatment": "EN",
+    "id": "165-r9-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B3-l1",
+    "pairId": "r9-B3-l1-express",
+    "treatment": "EE",
+    "id": "166-r9-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B3-l1",
+    "pairId": "r9-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "167-r9-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B3-l1",
+    "pairId": "r9-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "168-r9-B3-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B2-l1",
+    "pairId": "r9-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "169-r9-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B2-l1",
+    "pairId": "r9-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "170-r9-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B2-l1",
+    "pairId": "r9-B2-l1-express",
+    "treatment": "EN",
+    "id": "171-r9-B2-l1-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B2-l1",
+    "pairId": "r9-B2-l1-express",
+    "treatment": "EE",
+    "id": "172-r9-B2-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B1-l1",
+    "pairId": "r9-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "173-r9-B1-l1-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B1-l1",
+    "pairId": "r9-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "174-r9-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B1-l1",
+    "pairId": "r9-B1-l1-express",
+    "treatment": "EE",
+    "id": "175-r9-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 9,
+    "blockId": "r9-B1-l1",
+    "pairId": "r9-B1-l1-express",
+    "treatment": "EN",
+    "id": "176-r9-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B1-l2",
+    "pairId": "r9-B1-l2-express",
+    "treatment": "EN",
+    "id": "177-r9-B1-l2-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B1-l2",
+    "pairId": "r9-B1-l2-express",
+    "treatment": "EE",
+    "id": "178-r9-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B1-l2",
+    "pairId": "r9-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "179-r9-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 9,
+    "blockId": "r9-B1-l2",
+    "pairId": "r9-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "180-r9-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B1-l2",
+    "pairId": "r10-B1-l2-fastify",
+    "treatment": "EF",
+    "id": "181-r10-B1-l2-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B1-l2",
+    "pairId": "r10-B1-l2-fastify",
+    "treatment": "FN",
+    "id": "182-r10-B1-l2-FN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B1-l2",
+    "pairId": "r10-B1-l2-express",
+    "treatment": "EE",
+    "id": "183-r10-B1-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B1-l2",
+    "pairId": "r10-B1-l2-express",
+    "treatment": "EN",
+    "id": "184-r10-B1-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B2-l2",
+    "pairId": "r10-B2-l2-fastify",
+    "treatment": "FN",
+    "id": "185-r10-B2-l2-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B2-l2",
+    "pairId": "r10-B2-l2-fastify",
+    "treatment": "EF",
+    "id": "186-r10-B2-l2-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B2-l2",
+    "pairId": "r10-B2-l2-express",
+    "treatment": "EN",
+    "id": "187-r10-B2-l2-EN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 4,
+    "level": 1,
+    "repetition": 10,
+    "blockId": "r10-B2-l2",
+    "pairId": "r10-B2-l2-express",
+    "treatment": "EE",
+    "id": "188-r10-B2-l2-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B1-l1",
+    "pairId": "r10-B1-l1-express",
+    "treatment": "EN",
+    "id": "189-r10-B1-l1-EN"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B1-l1",
+    "pairId": "r10-B1-l1-express",
+    "treatment": "EE",
+    "id": "190-r10-B1-l1-EE"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B1-l1",
+    "pairId": "r10-B1-l1-fastify",
+    "treatment": "EF",
+    "id": "191-r10-B1-l1-EF"
+  },
+  {
+    "scenario": "B1",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B1-l1",
+    "pairId": "r10-B1-l1-fastify",
+    "treatment": "FN",
+    "id": "192-r10-B1-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B3-l1",
+    "pairId": "r10-B3-l1-express",
+    "treatment": "EN",
+    "id": "193-r10-B3-l1-EN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B3-l1",
+    "pairId": "r10-B3-l1-express",
+    "treatment": "EE",
+    "id": "194-r10-B3-l1-EE"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B3-l1",
+    "pairId": "r10-B3-l1-fastify",
+    "treatment": "FN",
+    "id": "195-r10-B3-l1-FN"
+  },
+  {
+    "scenario": "B3",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B3-l1",
+    "pairId": "r10-B3-l1-fastify",
+    "treatment": "EF",
+    "id": "196-r10-B3-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B2-l1",
+    "pairId": "r10-B2-l1-fastify",
+    "treatment": "FN",
+    "id": "197-r10-B2-l1-FN"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B2-l1",
+    "pairId": "r10-B2-l1-fastify",
+    "treatment": "EF",
+    "id": "198-r10-B2-l1-EF"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B2-l1",
+    "pairId": "r10-B2-l1-express",
+    "treatment": "EE",
+    "id": "199-r10-B2-l1-EE"
+  },
+  {
+    "scenario": "B2",
+    "concurrency": 1,
+    "level": 0,
+    "repetition": 10,
+    "blockId": "r10-B2-l1",
+    "pairId": "r10-B2-l1-express",
+    "treatment": "EN",
+    "id": "200-r10-B2-l1-EN"
+  }
+]

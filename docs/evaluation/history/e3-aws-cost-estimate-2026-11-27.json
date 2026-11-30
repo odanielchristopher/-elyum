@@ -1,0 +1,91 @@
+{
+  "checkedOn": "2026-11-27",
+  "region": "us-east-1",
+  "currency": "USD",
+  "officialCatalog": {
+    "ec2": {
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.csv",
+      "sku": "JPN4K2NQVRWGTQGS",
+      "effectiveDate": "2026-11-01",
+      "description": "$0.17 per On Demand Linux c6i.xlarge Instance Hour"
+    },
+    "gp3": {
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.csv",
+      "sku": "JG3KUJMBRGHV3N8G",
+      "effectiveDate": "2026-11-01"
+    },
+    "s3": {
+      "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-1/index.json",
+      "publicationDate": "2026-11-25T15:26:11Z"
+    }
+  },
+  "rates": {
+    "ec2Hour": "0.1700000000",
+    "gp3GbMonth": "0.0800000000",
+    "ipv4Hour": "0.005",
+    "s3GbMonth": "0.023",
+    "s3Put": "0.000005",
+    "s3GetHead": "0.0000004",
+    "schedulerInvocation": "0.000001",
+    "cloudwatchIngestGb": "0.50",
+    "cloudwatchStoreGbMonth": "0.03",
+    "optionalInternetEgressGb": "0.09"
+  },
+  "assumptions": {
+    "gp3Gb": 20,
+    "ebsMonthHours": 730,
+    "s3AllVersionsGbPerRun": 2,
+    "s3RetentionMonths": 1,
+    "putCopyPostListPerRun": 10000,
+    "getHeadPerRun": 20000,
+    "schedulerInvocationsPerRun": 1,
+    "taxesCreditsAndFreeTierIncluded": false
+  },
+  "estimates": [
+    {
+      "hours": 2,
+      "components": {
+        "ec2": "0.3400000000",
+        "ebs": "0.004383561643835616438356164384",
+        "ipv4": "0.010",
+        "s3Storage": "0.046",
+        "s3Put": "0.050000",
+        "s3GetHead": "0.0080000",
+        "scheduler": "0.000001"
+      },
+      "totalUsd": "0.4583845616438356164383561644",
+      "optionalCloudwatch10Mb7Days": "0.00507",
+      "optionalInternetDownload2Gb": "0.18"
+    },
+    {
+      "hours": 6,
+      "components": {
+        "ec2": "1.0200000000",
+        "ebs": "0.01315068493150684931506849315",
+        "ipv4": "0.030",
+        "s3Storage": "0.046",
+        "s3Put": "0.050000",
+        "s3GetHead": "0.0080000",
+        "scheduler": "0.000001"
+      },
+      "totalUsd": "1.167151684931506849315068493",
+      "optionalCloudwatch10Mb7Days": "0.00507",
+      "optionalInternetDownload2Gb": "0.18"
+    },
+    {
+      "hours": 10,
+      "components": {
+        "ec2": "1.7000000000",
+        "ebs": "0.02191780821917808219178082192",
+        "ipv4": "0.050",
+        "s3Storage": "0.046",
+        "s3Put": "0.050000",
+        "s3GetHead": "0.0080000",
+        "scheduler": "0.000001"
+      },
+      "totalUsd": "1.875918808219178082191780822",
+      "optionalCloudwatch10Mb7Days": "0.00507",
+      "optionalInternetDownload2Gb": "0.18"
+    }
+  ]
+}
