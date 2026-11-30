@@ -40,6 +40,20 @@ export async function reviewPackage(campaign) {
     throw new Error(
       'Official deadlines do not reserve preparation, checkpoints and finalization',
     );
+  const persistence = campaign.controllerProtection?.persistence;
+  if (
+    !persistence?.required ||
+    persistence.manager !== 'user' ||
+    persistence.restart !== 'no' ||
+    persistence.runtimeMaxSeconds !== 43200 ||
+    persistence.stopTimeoutSeconds !== 900 ||
+    persistence.runtimeMaxSeconds <
+      campaign.maxVmSeconds +
+        campaign.canaryDeadlineSeconds +
+        campaign.controllerGraceSeconds +
+        1800
+  )
+    throw new Error('Reviewed persistent local controller policy is required');
   const trackedDirty = git('diff', '--name-only', 'HEAD');
   const untracked = git('ls-files', '--others', '--exclude-standard')
     .split('\n')
@@ -61,7 +75,10 @@ export async function reviewPackage(campaign) {
   }
   let baselineTagSha = null;
   try {
-    baselineTagSha = git('rev-parse', 'evaluation-baseline-v1^{commit}');
+    baselineTagSha = git(
+      'rev-parse',
+      `refs/tags/${config.baselineTag ?? 'evaluation-baseline-v1'}^{commit}`,
+    );
   } catch {
     /* Not yet tagged. */
   }
@@ -102,6 +119,7 @@ export async function reviewPackage(campaign) {
   return {
     artifactRole: 'PROPOSED_EXECUTION_PACKAGE_NOT_HUMAN_APPROVAL',
     sha: git('rev-parse', 'HEAD'),
+    baselineTag: config.baselineTag ?? 'evaluation-baseline-v1',
     baselineTagSha,
     dirty: Boolean(trackedDirty),
     configHash: configHash(config),

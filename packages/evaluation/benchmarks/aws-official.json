@@ -44,16 +44,24 @@
         },
         "checkpointTimeoutSeconds": 180,
         "cpuPressureObservationOnly": true,
-        "pilotRunId": "e3p-20261128t030900z"
+        "pilotRunId": "e3p-20261128t030900z",
+        "baselineTag": "evaluation-baseline-v2"
       }
     }
   ],
   "pilotPlan": "docs/evaluation/e3-official-execution-plan-2026-11-30.md",
   "controllerProtection": {
     "required": true,
-    "command": "monitored.py",
+    "command": "persistent.py",
     "what": "sleep:idle:handle-lid-switch",
-    "mode": "block"
+    "mode": "block",
+    "persistence": {
+      "required": true,
+      "manager": "user",
+      "runtimeMaxSeconds": 43200,
+      "stopTimeoutSeconds": 900,
+      "restart": "no"
+    }
   },
   "mode": "collect",
   "guestShutdownSeconds": 34200,

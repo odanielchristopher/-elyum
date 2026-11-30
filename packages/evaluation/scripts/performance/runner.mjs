@@ -63,7 +63,7 @@ export async function checkApproval(config, approval, metadata) {
       throw new Error(`Approval mismatch: ${name}`);
   }
   if (
-    approval.baselineTag !== 'evaluation-baseline-v1' ||
+    approval.baselineTag !== (config.baselineTag ?? 'evaluation-baseline-v1') ||
     metadata.baselineTagSha !== metadata.sha ||
     metadata.dirty
   )
@@ -95,7 +95,10 @@ async function metadataFor(config, environment) {
   const dirty = Boolean(await git('status', '--porcelain'));
   let baselineTagSha = null;
   try {
-    baselineTagSha = await git('rev-parse', 'evaluation-baseline-v1^{commit}');
+    baselineTagSha = await git(
+      'rev-parse',
+      `refs/tags/${config.baselineTag ?? 'evaluation-baseline-v1'}^{commit}`,
+    );
   } catch {
     /* The pilot does not require a baseline tag. */
   }

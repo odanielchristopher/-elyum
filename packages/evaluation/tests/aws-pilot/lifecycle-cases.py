@@ -49,6 +49,13 @@ class FakeControl(ctl.Control):
     def put_json(self, *args): raise RuntimeError('Simulated upload incomplete')
 
 class Lifecycle(unittest.TestCase):
+    def test_required_persistent_service_blocks_foreground_aws_provisioning(self):
+        with tempfile.TemporaryDirectory() as root:
+            control=FakeControl(root);control.spec['controllerProtection']={'persistence':{'required':True}}
+            with patch('persistent.verify_service',side_effect=RuntimeError('No persistent service')),self.assertRaisesRegex(RuntimeError,'No persistent service'):
+                control.run()
+            self.assertEqual(control.calls,[]);self.assertFalse(control.alive)
+
     def test_official_mode_cannot_provision_without_reviewed_package_and_approval(self):
         with tempfile.TemporaryDirectory() as root:
             control=FakeControl(root);control.spec['mode']='collect'

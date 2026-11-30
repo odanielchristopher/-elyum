@@ -114,7 +114,7 @@ class Control:
         initial = self.directory / 'summary-initial.md'
         initial.write_text('# Elyum AWS pilot\n\nState: INCOMPLETE\n\nPreparation in progress. Planned executions: ' + str(spec['plannedExecutions']) + '. Mode: ' + spec.get('mode', 'pilot') + '.\n')
         self.upload(initial, spec['prefix'] + '/summary.md')
-        for filename in (['approval.json', 'reviewed-campaign.json'] if spec.get('mode') == 'collect' else []) + ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl'] + (['controller-inhibitor.json'] if spec.get('controllerProtection', {}).get('required') else []):
+        for filename in (['controller-persistence.json', 'controller-service-launch.json'] if spec.get('controllerProtection', {}).get('persistence', {}).get('required') else []) + (['approval.json', 'reviewed-campaign.json'] if spec.get('mode') == 'collect' else []) + ['pilot-spec.json', 'matrix.json', 'preflight.json', 'pilot-plan.md', 's3-preflight.json', 's3-preflight-audit.jsonl'] + (['controller-inhibitor.json'] if spec.get('controllerProtection', {}).get('required') else []):
             self.upload(self.directory / filename, spec['prefix'] + '/inputs/' + filename)
         self.upload(Path(spec['bundle']), spec['prefix'] + '/inputs/source.tar.gz')
         for file in sorted((self.directory / 'launch-preflight').iterdir()): self.upload(file, spec['prefix'] + '/inputs/launch-preflight/' + file.name)
@@ -308,6 +308,9 @@ class Control:
     def run(self):
         self.check_official()
         if self.state['state'] != 'PREPARED': raise RuntimeError('Campaign cannot be resumed or restarted; inspect or clean it instead')
+        if self.spec.get('controllerProtection', {}).get('persistence', {}).get('required'):
+            from persistent import verify_service
+            verify_service(self.directory)
         if self.spec.get('controllerProtection', {}).get('required'):
             from monitored import verify_inhibitor
             verify_inhibitor(self.directory)
@@ -435,7 +438,7 @@ def prepare(directory, preflight_file=None, untracked_evidence=(), s3_preflight=
         subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', '--no-tags', str(ROOT), 'HEAD'], check=True)
         subprocess.run(['git', '-C', str(snapshot), 'checkout', '-q', '--detach', 'FETCH_HEAD'], check=True)
         if spec.get('mode') == 'collect':
-            subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', str(ROOT), 'refs/tags/evaluation-baseline-v1:refs/tags/evaluation-baseline-v1'], check=True)
+            subprocess.run(['git', '-C', str(snapshot), 'fetch', '--depth=1', str(ROOT), 'refs/tags/' + spec['phases'][0]['config'].get('baselineTag', 'evaluation-baseline-v1') + ':refs/tags/' + spec['phases'][0]['config'].get('baselineTag', 'evaluation-baseline-v1')], check=True)
         with tarfile.open(bundle, 'w:gz') as archive: archive.add(snapshot, arcname='.')
     spec['s3Preflight'] = {k: s3_result[k] for k in ['id', 'state', 'endedAt', 'implementationHashes']}
     spec['controllerProfile'] = preflight.get('profile', 'default')

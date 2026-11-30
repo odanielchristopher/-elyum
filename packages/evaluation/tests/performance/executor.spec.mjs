@@ -720,7 +720,7 @@ describe('Reviewed official execution package', () => {
       reviewedBy: 'TEST_FIXTURE_ONLY',
       reviewedAt: 'TEST_ONLY',
       pilotRunId: cfg.pilotRunId,
-      baselineTag: 'evaluation-baseline-v1',
+      baselineTag: cfg.baselineTag,
       baselineSha: metadata.sha,
       configHash: configHash(cfg),
       executorHash: 'exec',

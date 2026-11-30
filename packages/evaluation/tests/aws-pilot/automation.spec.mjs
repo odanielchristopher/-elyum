@@ -337,3 +337,15 @@ describe('Official guest handoff', () => {
     }
   });
 });
+
+describe('Persistent local controller', () => {
+  it('should detach safely, preserve failures and restore local settings without AWS operations', async () => {
+    const { execFile } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const result = await promisify(execFile)('python3', [
+      new URL('./persistent-cases.py', import.meta.url).pathname,
+    ]);
+    expect(result.stderr).toContain('Ran 13 tests');
+    expect(result.stderr).toContain('OK');
+  });
+});
