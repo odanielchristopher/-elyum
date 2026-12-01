@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 
 import type { FastifyInstance } from 'fastify';
+import z from 'zod';
 
 import type { IdGenerator } from '../application/contracts/id-generator';
 
@@ -11,8 +12,7 @@ export function currentRequestId(): string | undefined {
   return context.getStore();
 }
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const requestIdSchema = z.uuid();
 
 export function registerRequestContext(
   app: FastifyInstance,
@@ -20,7 +20,9 @@ export function registerRequestContext(
 ) {
   app.addHook('onRequest', (request, reply, done) => {
     const supplied = request.headers['x-request-id'];
-    const valid = typeof supplied === 'string' && UUID.test(supplied);
+    const valid =
+      typeof supplied === 'string' &&
+      requestIdSchema.safeParse(supplied.toLowerCase()).success;
     const id = valid ? supplied : generator.generate();
     reply.header('X-Request-Id', id);
     if (supplied !== undefined && !valid) {
