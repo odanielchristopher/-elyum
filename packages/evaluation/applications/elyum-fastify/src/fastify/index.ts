@@ -8,17 +8,24 @@ import type { IdGenerator } from '../application/contracts/id-generator';
 import { createContainer } from '../di/container';
 
 import { handleApplicationError } from './errors/application-error.handler';
+import { registerRequestContext } from './request-context';
 import { routes } from './routes';
 
 export function buildApplication(
   options: FastifyServerOptions = {},
-  dependencies: { clock?: Clock; idGenerator?: IdGenerator } = {},
+  dependencies: {
+    clock?: Clock;
+    idGenerator?: IdGenerator;
+    requestIdGenerator?: IdGenerator;
+  } = {},
 ) {
   const fastify = Fastify(options);
 
   fastify.addHook('onRequest', async (_request, reply) => {
     reply.header('X-Request-Source', 'evaluation');
   });
+
+  registerRequestContext(fastify, dependencies.requestIdGenerator);
 
   fastify.register(Elyum(), {
     container: createContainer(dependencies),
@@ -37,12 +44,16 @@ export async function startApplication(options: {
   logger: boolean;
   clock?: Clock;
   idGenerator?: IdGenerator;
+  requestIdGenerator?: IdGenerator;
 }): Promise<{ baseUrl: string; close(): Promise<void> }> {
   const app = buildApplication(
     { logger: options.logger },
     {
       ...(options.clock ? { clock: options.clock } : {}),
       ...(options.idGenerator ? { idGenerator: options.idGenerator } : {}),
+      ...(options.requestIdGenerator
+        ? { requestIdGenerator: options.requestIdGenerator }
+        : {}),
     },
   );
   try {
