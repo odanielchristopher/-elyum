@@ -34,7 +34,15 @@
     "p1:tools": "node scripts/portability/cli.mjs tools",
     "p1:collect": "node scripts/portability/cli.mjs collect",
     "p1:report": "node scripts/portability/cli.mjs report",
-    "test:p1": "node scripts/portability/validate.mjs"
+    "test:p1": "node scripts/portability/validate.mjs",
+    "e1:plan": "node scripts/modifiability/cli.mjs plan",
+    "e1:baseline-red": "node scripts/modifiability/cli.mjs baseline-red",
+    "e1:regression": "node scripts/modifiability/cli.mjs regression",
+    "e1:check": "node scripts/modifiability/cli.mjs check",
+    "e1:verify": "node scripts/modifiability/cli.mjs verify",
+    "e1:collect": "node scripts/modifiability/cli.mjs collect",
+    "e1:report": "node scripts/modifiability/cli.mjs report",
+    "test:e1": "node scripts/modifiability/validate.mjs"
   },
   "dependencies": {
     "@elyum/core": "workspace:*",

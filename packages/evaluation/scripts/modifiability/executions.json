@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "baselineTag": "evaluation-baseline-v2",
+  "baselineSha": "48f5d3a930dbf93badacfddd848884399c936fc8",
+  "assistancePolicy": "docs/evaluation/e1/policy-addendum-2026-12-01.md",
+  "order": [
+    {
+      "position": 1,
+      "id": "M1-EF",
+      "scenario": "M1",
+      "treatment": "EF",
+      "branch": "e1/m1-ef"
+    },
+    {
+      "position": 2,
+      "id": "M1-FN",
+      "scenario": "M1",
+      "treatment": "FN",
+      "branch": "e1/m1-fn"
+    },
+    {
+      "position": 3,
+      "id": "M2-FN",
+      "scenario": "M2",
+      "treatment": "FN",
+      "branch": "e1/m2-fn"
+    },
+    {
+      "position": 4,
+      "id": "M2-EF",
+      "scenario": "M2",
+      "treatment": "EF",
+      "branch": "e1/m2-ef"
+    },
+    {
+      "position": 5,
+      "id": "M3-EF",
+      "scenario": "M3",
+      "treatment": "EF",
+      "branch": "e1/m3-ef"
+    },
+    {
+      "position": 6,
+      "id": "M3-FN",
+      "scenario": "M3",
+      "treatment": "FN",
+      "branch": "e1/m3-fn"
+    }
+  ]
+}
