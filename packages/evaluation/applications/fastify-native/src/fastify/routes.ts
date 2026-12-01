@@ -10,19 +10,38 @@ import { updateOrderStatusHandler } from '../presentation/handlers/orders/update
 import { createProductHandler } from '../presentation/handlers/products/create-product.handler';
 import { listProductsHandler } from '../presentation/handlers/products/list-products.handler';
 
+import { authorize } from './authorize.hook';
+
 export function registerRoutes(
   app: FastifyInstance,
   useCases: ReturnType<typeof composeApplication>,
 ) {
   app.get('/health', healthHandler);
-  app.post('/products', createProductHandler(useCases.createProduct));
+  app.post(
+    '/products',
+    { onRequest: authorize('admin') },
+    createProductHandler(useCases.createProduct),
+  );
   app.get('/products', listProductsHandler(useCases.listProducts));
-  app.post('/orders', createOrderHandler(useCases.createOrder));
+  app.post(
+    '/orders',
+    { onRequest: authorize('customer', 'admin') },
+    createOrderHandler(useCases.createOrder),
+  );
   app.post('/orders/preview', previewOrderHandler(useCases.previewOrder));
-  app.get('/orders', listOrdersHandler(useCases.listOrders));
-  app.get('/orders/:id', getOrderHandler(useCases.getOrder));
+  app.get(
+    '/orders',
+    { onRequest: authorize('customer', 'admin') },
+    listOrdersHandler(useCases.listOrders),
+  );
+  app.get(
+    '/orders/:id',
+    { onRequest: authorize('customer', 'admin') },
+    getOrderHandler(useCases.getOrder),
+  );
   app.patch(
     '/orders/:id/status',
+    { onRequest: authorize('admin') },
     updateOrderStatusHandler(useCases.updateOrderStatus),
   );
 }
