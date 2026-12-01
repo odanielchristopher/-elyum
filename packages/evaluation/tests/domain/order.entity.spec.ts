@@ -76,9 +76,11 @@ describe('Order', () => {
       createdAt: CREATED_AT,
     });
 
-    expect(() => order.transitionTo('cancelled')).toThrowError(
-      InvalidOrderStatusTransitionError,
-    );
+    expect(() =>
+      order.transitionTo('cancelled', {
+        reason: 'Customer requested cancellation',
+      }),
+    ).toThrowError(InvalidOrderStatusTransitionError);
   });
 
   it('should expose domain validation errors with a stable code', () => {

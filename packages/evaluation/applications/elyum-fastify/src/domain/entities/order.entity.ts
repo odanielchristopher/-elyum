@@ -15,6 +15,7 @@ export type OrderInput = {
   items: readonly OrderItem[];
   status?: OrderStatus;
   createdAt: Date;
+  cancellation?: { reason: string } | undefined;
 };
 
 export class Order {
@@ -24,6 +25,7 @@ export class Order {
   readonly status: OrderStatus;
   readonly createdAt: Date;
   readonly totalInCents: number;
+  readonly cancellation?: Readonly<{ reason: string }>;
 
   constructor(input: OrderInput) {
     if (!input.id) {
@@ -67,6 +69,27 @@ export class Order {
     this.customerId = input.customerId;
     this.items = Object.freeze(items);
     this.status = input.status ?? 'pending';
+    if (this.status === 'cancelled') {
+      const reason = input.cancellation?.reason;
+      if (
+        typeof reason !== 'string' ||
+        reason.trim().length < 10 ||
+        reason.trim().length > 200
+      ) {
+        throw new DomainValidationError(
+          'Cancellation reason must contain between 10 and 200 characters.',
+        );
+      }
+      this.cancellation = Object.freeze({ reason: reason.trim() });
+      Object.defineProperty(this, 'cancellation', {
+        writable: false,
+        configurable: false,
+      });
+    } else if (input.cancellation !== undefined) {
+      throw new DomainValidationError(
+        'Cancellation is only allowed for cancelled orders.',
+      );
+    }
     this.createdAt = new Date(input.createdAt);
     this.totalInCents = items.reduce(
       (total, item) => total + item.quantity * item.unitPriceInCents,
@@ -74,7 +97,10 @@ export class Order {
     );
   }
 
-  transitionTo(status: Exclude<OrderStatus, 'pending'>): Order {
+  transitionTo(
+    status: Exclude<OrderStatus, 'pending'>,
+    cancellation?: { reason: string },
+  ): Order {
     if (this.status !== 'pending') {
       throw new InvalidOrderStatusTransitionError(this.status, status);
     }
@@ -84,6 +110,7 @@ export class Order {
       customerId: this.customerId,
       items: this.items,
       status,
+      cancellation,
       createdAt: this.createdAt,
     });
   }

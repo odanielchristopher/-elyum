@@ -299,7 +299,10 @@ describe('Fastify order API', () => {
     const invalidTransitionResponse = await application.inject({
       method: 'PATCH',
       url: `/orders/${order.id}/status`,
-      payload: { status: 'cancelled' },
+      payload: {
+        status: 'cancelled',
+        cancellation: { reason: 'Customer requested cancellation' },
+      },
     });
 
     expect(duplicateProductResponse.statusCode).toBe(409);

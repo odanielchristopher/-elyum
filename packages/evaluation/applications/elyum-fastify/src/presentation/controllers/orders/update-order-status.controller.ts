@@ -22,6 +22,7 @@ export class UpdateOrderStatusController {
     return this.updateOrderStatusUseCase.execute({
       orderId,
       status: input.status,
+      cancellation: input.cancellation,
     });
   }
 }
