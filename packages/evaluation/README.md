@@ -281,3 +281,22 @@ explicit collection command, **not run by tests or this preparation**; only run
 it after reviewing the counting rules. No E3 data/automation or measured
 application is changed. Contract §10's historical V1 reference is documented;
 this proposed collector requires the author's explicit V2 baseline.
+
+## E1 preparation — M1–M3
+
+The [E1 policy addendum](../../docs/evaluation/e1/policy-addendum-2026-12-01.md)
+permits supervised AI assistance equally for EF/FN and fixes baseline V2.
+No prompt/response archive or interaction diary is required. Six independent
+scenario worktrees keep production on V2 until the preparation is reviewed.
+
+[Acceptance matrix](../../docs/evaluation/e1/acceptance-matrix.md),
+[counting rules](../../docs/evaluation/e1/counting-rules.md) and
+[execution procedure](../../docs/evaluation/e1/execution-plan.md) separate frozen
+support from measured production/local tests. `e1:baseline-red` verifies expected
+requirement failures rather than treating a harness error as evidence.
+`e1:check` preserves historical baseline manifests while auditing current patch
+boundaries; it does not rewrite baseline hashes. `e1:verify` runs common cases,
+adapted regression and mandatory local domain/context tests. `e1:collect` is a
+future explicit command for committed verified patches; it is not run by tests.
+`test:e1` requires ELYUM_P1_CLOC and uses only controlled collector fixtures.
+Production/test churn remains separate; no composite score or productivity claim.
