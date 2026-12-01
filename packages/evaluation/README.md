@@ -84,19 +84,15 @@ is not compared. B1–B3 compare raw bodies, statuses and normative headers.
 - `manifests/applications.json`: file inventories, external production packages,
   allowed dependencies and the explicitly empty set of shared production code.
 - `manifests/component-map.json`: responsibility, current SHA-256, semantic
-  EF→EE/FN→EN mapping and static dependency reachability from the previous P1
-  scope. Its P1 inclusion rules still require alignment with the complete
-  reference application before measuring P1.
+  EF→EE/FN→EN mapping and static imports over all production source, including
+  public entrypoints and launchers. No route selection or reachability filter.
 - `manifests/provenance.json`: original source commit/path/hash and copy/adaptation
   origin for each file.
 - `manifests/ef-structural-origin.json`: unchanged record of the original EF move.
 
-The existing startup graph includes combined route-registration and composition
-modules and keeps whole files. It currently excludes the CLI launcher `main.ts`
-from the graph used by the external harness. The revised P1 scope includes all
-production files and all baseline routes, including initialization; the current
-graph alone does not establish coverage of that scope. Historical baseline
-reports describe the previous scope.
+P1 includes the complete reference application, all baseline routes and all
+production files, including `index.ts` and `main.ts`. Historical reports retain
+the former scope. The graph records relationships, not an inclusion filter.
 
 The boundary check parses static imports, re-exports, import types, `require()`
 and dynamic imports. Non-literal module loading is rejected. The common harness
@@ -261,3 +257,27 @@ A missing/unverified terminal is explicitly recorded and not linked as delivered
 Normal guest shutdown and the external Scheduler are independent termination paths.
 Cleanup is idempotent, including absent/terminated/partially created resources;
 buckets and object versions persist until separately authorized deletion.
+
+## P1 structural collector — prepared for review
+
+[Counting rules and operation](../../docs/evaluation/p1-structural-collection.md)
+define the denominators before collection. Semantic correspondences drive the
+comparison, including renamed paths and explicitly added/removed files. The
+collector fails on ambiguous mapping, stale hashes or scope drift; it never
+selects a counterpart through a similarity score.
+
+Pinned cloc 2.06 measures production SLOC, Git numstat measures physical-line
+churn. SLOC in byte-identical files is separate from unchanged physical lines
+inside modified files. Raw JSON, patches, commands, hashes and tool/baseline
+provenance are preserved, with per-file/component reports and a separate test
+inventory. Reports can be regenerated without reading production or tools.
+
+`p1:tools` installs the hashed Perl script locally. `test:p1` requires
+`ELYUM_P1_CLOC` and exercises controlled fixtures with real cloc/Git; it never
+measures the four applications. The ordinary suite excludes external cloc
+integration when this variable is absent. The preparation validation sets it,
+so those integration tests run in all final gates. `p1:collect` is a future
+explicit collection command, **not run by tests or this preparation**; only run
+it after reviewing the counting rules. No E3 data/automation or measured
+application is changed. Contract §10's historical V1 reference is documented;
+this proposed collector requires the author's explicit V2 baseline.

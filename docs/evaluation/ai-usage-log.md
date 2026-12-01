@@ -550,3 +550,39 @@ criada depois dos gates, sem mover V1 ou declarar aprovação. Recibo final apó
 commit em results/persistent-controller-20261130; provas/hashes atuais no diretório
 freeze/e3-2026-11-30-persistent. Não há arquivo de aprovação humana, recursos AWS
 novos ou dados oficiais. Revisão e instrução de início continuam pendentes.
+
+## 01/12/2026 — preparação do coletor estrutural P1
+
+A pedido do autor, IA preparou o inventário completo e o coletor em branch própria
+partindo de evaluation-baseline-v2 (48f5d3a930dbf93badacfddd848884399c936fc8).
+Não houve coleta oficial P1, chamada AWS, mudança nas quatro aplicações, M1–M3,
+automação/dados E3 ou movimento de tags. campaign.json histórico não rastreado
+permanece intacto e fora dos commits/snapshots.
+
+Regras foram registradas antes da validação em p1-structural-collection.md:
+mapeamento semântico explícito, cloc2.06 com SHA-256 fixado, numstat Git,
+SLOC em arquivos byte-idênticos separado de linhas físicas inalteradas em
+arquivos modificados, import de hospedeiro distinto por arquivo e inventário
+de integração no destino sem atribuição causal de reescrita obrigatória.
+Ausências/duplicações/componentes ambíguos bloqueiam agregados e pedem revisão.
+
+A IA implementou gerador, coletor, relatório e testes sintéticos; auxílio restrito
+à ferramenta de avaliação, sem alegação de esforço humano de migração.
+Somente fixtures descartáveis foram submetidas a cloc/diff, marcadas
+VALIDATION_ONLY, com contagens esperadas manualmente definidas nos testes.
+Artefatos de validação e tentativas de gates ficam em results/p1-preparation-20261201.
+O instalador foi exercitado contra o arquivo oficial versionado de cloc, com hash
+conferido. Não se infere conclusão estrutural das aplicações nesta preparação.
+
+Falhas intermediárias preservadas: sandbox bloqueou spawnSync git e o comando foi
+reexecutado com acesso nativo. Um import de cp no teste estava no módulo errado e
+foi corrigido antes dos gates finais. O primeiro gate completo descobriu também
+suítes na cópia histórica E3 dentro de results/; a resolução de dependências daquela
+cópia causou falhas em testes duplicados. Vitest foi limitado aos testes reais do
+pacote, sem excluir casos da suíte ou alterar o arquivo histórico. Os gates foram
+repetidos; resultados finais estão no relatório de validação desta preparação.
+
+Contrato v2.1 §10 cita V1; instrução atual do autor exige V2. Essa divergência fica
+explícita no plano e na futura proveniência, sem reescrever o protocolo E3 aprovado
+ou fabricar aprovação de P1/assinatura do orientador. Parar para revisão antes da
+coleta oficial, inclusive das regras de denominador e classificação.
