@@ -30,7 +30,11 @@
     "perf:pilot": "node scripts/performance/cli.mjs pilot",
     "perf:collect": "node scripts/performance/cli.mjs collect",
     "perf:report": "node scripts/performance/cli.mjs report",
-    "test:runner": "vitest run tests/performance"
+    "test:runner": "vitest run tests/performance",
+    "p1:tools": "node scripts/portability/cli.mjs tools",
+    "p1:collect": "node scripts/portability/cli.mjs collect",
+    "p1:report": "node scripts/portability/cli.mjs report",
+    "test:p1": "node scripts/portability/validate.mjs"
   },
   "dependencies": {
     "@elyum/core": "workspace:*",

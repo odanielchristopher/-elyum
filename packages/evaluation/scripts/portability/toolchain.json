@@ -1,0 +1,10 @@
+{
+  "cloc": {
+    "version": "2.06",
+    "url": "https://raw.githubusercontent.com/AlDanial/cloc/v2.06/cloc",
+    "sha256": "ed9fbdd081a2ceb933ea490b3c1cfacc87d3898ae2650d0d6756439695a836c8"
+  },
+  "baselineTag": "evaluation-baseline-v2",
+  "baselineSha": "48f5d3a930dbf93badacfddd848884399c936fc8",
+  "rulesVersion": "p1-structural-v1"
+}
