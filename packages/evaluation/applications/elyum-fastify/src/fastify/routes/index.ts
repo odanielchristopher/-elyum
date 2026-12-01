@@ -8,14 +8,25 @@ import { PreviewOrderController } from '../../presentation/controllers/orders/pr
 import { UpdateOrderStatusController } from '../../presentation/controllers/orders/update-order-status.controller';
 import { CreateProductController } from '../../presentation/controllers/products/create-product.controller';
 import { ListProductsController } from '../../presentation/controllers/products/list-products.controller';
+import { authorize } from '../authorize.hook';
 
 export const routes: FastifyPluginAsync = async (fastify) => {
   fastify.controller(HealthController);
   fastify.controller(PreviewOrderController);
-  fastify.controller(CreateProductController);
+  fastify.controller(CreateProductController, {
+    onRequest: authorize('admin'),
+  });
   fastify.controller(ListProductsController);
-  fastify.controller(CreateOrderController);
-  fastify.controller(GetOrderController);
-  fastify.controller(ListOrdersController);
-  fastify.controller(UpdateOrderStatusController);
+  fastify.controller(CreateOrderController, {
+    onRequest: authorize('customer', 'admin'),
+  });
+  fastify.controller(GetOrderController, {
+    onRequest: authorize('customer', 'admin'),
+  });
+  fastify.controller(ListOrdersController, {
+    onRequest: authorize('customer', 'admin'),
+  });
+  fastify.controller(UpdateOrderStatusController, {
+    onRequest: authorize('admin'),
+  });
 };

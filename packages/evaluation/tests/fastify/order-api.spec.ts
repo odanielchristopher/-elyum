@@ -81,6 +81,7 @@ type TestApplication = ReturnType<typeof buildApplication>;
 
 async function createProduct(application: TestApplication) {
   const response = await application.inject({
+    headers: { authorization: 'Bearer admin-token' },
     method: 'POST',
     url: '/products',
     payload: {
@@ -96,6 +97,7 @@ async function createProduct(application: TestApplication) {
 
 async function createOrder(application: TestApplication, productId: string) {
   const response = await application.inject({
+    headers: { authorization: 'Bearer admin-token' },
     method: 'POST',
     url: '/orders',
     payload: {
@@ -132,7 +134,10 @@ describe('Fastify order API', () => {
     try {
       const response = await fetch(`${running.baseUrl}/products`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer admin-token',
+        },
         body: JSON.stringify({
           name: 'Lamp',
           description: '',
@@ -226,14 +231,17 @@ describe('Fastify order API', () => {
     const order = await createOrder(application, product.id);
 
     const getResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'GET',
       url: `/orders/${order.id}`,
     });
     const listResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'GET',
       url: '/orders',
     });
     const updateResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'PATCH',
       url: `/orders/${order.id}/status`,
       payload: { status: 'confirmed' },
@@ -257,11 +265,13 @@ describe('Fastify order API', () => {
     applications.push(application);
 
     const invalidProductResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'POST',
       url: '/products',
       payload: { name: '', description: '', priceInCents: 0 },
     });
     const missingOrderResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'GET',
       url: '/orders/93464e3f-01cf-47f2-8608-62c82a1ff25c',
     });
@@ -283,6 +293,7 @@ describe('Fastify order API', () => {
     const order = await createOrder(application, product.id);
 
     const duplicateProductResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'POST',
       url: '/products',
       payload: {
@@ -292,11 +303,13 @@ describe('Fastify order API', () => {
       },
     });
     await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'PATCH',
       url: `/orders/${order.id}/status`,
       payload: { status: 'confirmed' },
     });
     const invalidTransitionResponse = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'PATCH',
       url: `/orders/${order.id}/status`,
       payload: { status: 'cancelled' },
@@ -312,11 +325,12 @@ describe('Fastify order API', () => {
     });
   });
 
-  it('should expose public order routes and the native source hook', async () => {
+  it('should expose authorized order routes and the native source hook', async () => {
     const application = buildApplication();
     applications.push(application);
 
     const response = await application.inject({
+      headers: { authorization: 'Bearer admin-token' },
       method: 'GET',
       url: '/orders',
     });
