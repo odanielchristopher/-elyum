@@ -8,9 +8,12 @@ export function updateOrderStatusHandler(
   useCase: UpdateOrderStatusUseCase,
 ): RouteHandlerMethod {
   return async (request, reply) => {
+    const orderId = orderIdSchema.parse((request.params as { id: string }).id);
+    const input = updateOrderStatusSchema.parse(request.body);
     const result = await useCase.execute({
-      orderId: orderIdSchema.parse((request.params as { id: string }).id),
-      status: updateOrderStatusSchema.parse(request.body).status,
+      orderId,
+      status: input.status,
+      cancellation: input.cancellation,
     });
     return reply.code(200).send(result);
   };

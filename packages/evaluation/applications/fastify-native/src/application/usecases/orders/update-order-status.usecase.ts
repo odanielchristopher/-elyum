@@ -5,6 +5,7 @@ import { OrderNotFoundError } from '../../errors/order-not-found.error';
 export type UpdateOrderStatusInput = {
   orderId: string;
   status: Exclude<OrderStatus, 'pending'>;
+  cancellation?: { reason: string } | undefined;
 };
 
 export class UpdateOrderStatusUseCase {
@@ -17,7 +18,7 @@ export class UpdateOrderStatusUseCase {
       throw new OrderNotFoundError(input.orderId);
     }
 
-    const updatedOrder = order.transitionTo(input.status);
+    const updatedOrder = order.transitionTo(input.status, input.cancellation);
     await this.orderRepository.save(updatedOrder);
 
     return updatedOrder;
