@@ -586,3 +586,31 @@ Contrato v2.1 §10 cita V1; instrução atual do autor exige V2. Essa divergênc
 explícita no plano e na futura proveniência, sem reescrever o protocolo E3 aprovado
 ou fabricar aprovação de P1/assinatura do orientador. Parar para revisão antes da
 coleta oficial, inclusive das regras de denominador e classificação.
+
+## 01/12/2026 — coleta oficial estrutural P1 autorizada pelo autor
+
+Após revisão, o autor autorizou uma coleta EF→EE/FN→EN com produção da V2
+48f5d3a930dbf93badacfddd848884399c936fc8 e implementação revisada9f2ee45.
+O adendo específico ff69210 registrou a referência normativa V2 antes de medir,
+resolvendo a menção histórica V1 somente para P1, sem mudar o protocolo E3.
+Nenhuma aprovação do orientador foi fornecida ou fabricada.
+
+IA conferiu162 arquivos/81 mapeamentos, hashes da baseline, cloc2.06/hash fixado,
+testes do coletor e gates frescos no checkout. Passaram20 P1,720 Vitest totais,
+suíte compartilhada, fronteiras/manifestos/proveniência e lint/formatação.
+Executou p1:collect exatamente uma vez, ID p1-20261201t130958z, código0 e estado
+COLLECTED_FOR_REVIEW. Auditoria posterior SUCCEEDED; conferiu brutos/somas/CSV,
+826 arquivos do inventário e cinco artefatos idênticos após regeneração, sem
+nova coleta. Apps/mapeamentos/regras não foram adaptados aos números.
+
+A primeira gravação do comprovante de auditoria auxiliar falhou por variável
+Path reutilizada como resultado de processo; a tentativa foi preservada. Somente
+o script auxiliar foi corrigido, sem modificar o coletor, repetir a coleta ou
+alterar resultados. Regeneração adicional manteve os hashes. Detalhes e números
+descritivos em reports/p1-official-2026-12-01.md, sem conclusão do TCC ou esforço
+humano atribuído à construção assistida por IA.
+
+Os9.935 arquivos E3 inventariados e as tags permaneceram intactos; campaign.json
+histórico manteve seu hash e ficou fora do snapshot/commits. Nenhuma operação
+AWS, nova carga E3 ou implementação M1–M3. Dados e comprovantes são locais e
+ficam separados dos pilotos e de outras campanhas.
