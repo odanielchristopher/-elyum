@@ -1,0 +1,30 @@
+{
+  "status": "POST_COLLECTION_SUPPLEMENT_FOR_AUTHOR_REVIEW",
+  "changesOfficialReports": false,
+  "sourceSha256": "6570643cce84aa314d26eab4e389b0b1d81f87b602f76adb7310e42505e1b437",
+  "sourceRows": 200,
+  "completePairs": 100,
+  "groups": 10,
+  "seed": 20261025,
+  "rng": "numpy.random.Generator(PCG64)",
+  "resamples": 10000,
+  "confidence": 0.95,
+  "interval": "percentile",
+  "quantileInterpolation": "linear",
+  "unitOfResampling": "whole Elyum/native pair, within host/scenario/concurrency",
+  "statistics": [
+    "mean of per-pair relative effects",
+    "median of per-pair relative effects"
+  ],
+  "relativeEffect": "Elyum/native - 1; not ratio of aggregate means or medians",
+  "undefinedRule": "any zero native denominator keeps the whole metric group undefined; no pair discarded",
+  "multiplicity": "pointwise intervals; no simultaneous/multiple-comparison correction",
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "resultRows": 240,
+  "calculatedRows": 160,
+  "undefinedRows": 80,
+  "resultsSha256": "704b4d0c9aa43e5c8257070310f1d05dc6624ac1c15f5db66d78b6ec6f615ca9"
+}
